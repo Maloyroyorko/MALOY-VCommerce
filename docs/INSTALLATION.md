@@ -3,13 +3,35 @@ Credit to: Maloy Roy Orko — Web Security Insights.
 
 This release candidate is a functional commerce application with defensive training and local synthetic fixtures. It is not an intentionally exploitable edition. Use only a disposable local environment.
 
+## Download and verify
+
+Download the [verified candidate ZIP and checksum](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162886055/artifacts/17996717950) from GitHub Actions (an authenticated session may be required). The outer downloaded ZIP contains `MALOY-VCommerce-1.0.0.zip` and `SHA256SUMS.txt`. Extract the outer ZIP, verify the inner ZIP before extracting it, then open the resulting project directory. The artifact is attached to the verified commit `e46d881f279d5ac1650546d46ba25cac98d6d803`; newer documentation changes may appear in later CI artifacts. Actions artifacts have limited retention.
+
 ## Prerequisites
 
-- Linux/Kali: Docker Engine with Compose v2, Bash, OpenSSL and curl.
-- Windows: Docker Desktop running Linux containers (WSL2 recommended), PowerShell 7, extraction into your private user directory.
+- Linux/Kali: Docker Engine with Compose v2, Bash, OpenSSL and curl. Use your distribution's supported Docker installation instructions. Start the Docker daemon and verify `docker info` and `docker compose version` before continuing. Docker installation itself is not performed by VCommerce.
+- Windows: Docker Desktop running Linux containers (WSL2 recommended), PowerShell 7, extraction into your private user directory. Start Docker Desktop, wait until the engine is running, then check `docker info --format '{{.OSType}}'` (expected `linux`), `docker compose version`, and `$PSVersionTable.PSVersion` in PowerShell 7. Do not run two VCommerce installations concurrently.
 - Allow Docker to download the PHP, MySQL and Nginx images on the first build. Port 8080 must be free. No live payment service is used.
 
-Verify the downloaded archive against SHA256SUMS.txt before extraction. On Linux use `sha256sum -c SHA256SUMS.txt`; on Windows run `Get-FileHash .\MALOY-VCommerce-1.0.0.zip -Algorithm SHA256` and compare the full hash.
+Verify the inner archive against `SHA256SUMS.txt` before extraction.
+
+Linux/Kali (from the outer archive's extracted directory):
+```bash
+sha256sum -c SHA256SUMS.txt
+unzip MALOY-VCommerce-1.0.0.zip
+cd MALOY-VCommerce-1.0.0
+```
+
+Windows PowerShell 7 (from the outer archive's extracted directory):
+```powershell
+$expected = ((Get-Content .\SHA256SUMS.txt -TotalCount 1) -split '\s+')[0]
+$actual = (Get-FileHash .\MALOY-VCommerce-1.0.0.zip -Algorithm SHA256).Hash
+if ($actual -ne $expected) { throw 'SHA-256 mismatch; do not install.' }
+Expand-Archive -LiteralPath .\MALOY-VCommerce-1.0.0.zip -DestinationPath .
+Set-Location .\MALOY-VCommerce-1.0.0
+```
+
+If the hash does not match, discard the download and obtain the original candidate again.
 
 ## Install
 
@@ -28,6 +50,12 @@ pwsh -File .\install.ps1
 If script execution is restricted, review the script and use your organization's approved execution policy; do not disable system-wide controls. Both installers require Docker to be installed and running already. They generate independent local secrets without printing them, preserve an existing .env, build/start the Compose services, apply migrations, seed roles and synthetic catalogue, and wait for local readiness. The Windows configuration inherits directory ACLs; store it in a private directory. Linux sets .env mode 600.
 
 Visit http://127.0.0.1:8080/ and /lab.html. Register a disposable account following [TRAINING-GUIDE.md](TRAINING-GUIDE.md). No default admin password is distributed. Only the Nginx loopback port is published; MySQL and the document worker remain internal.
+
+## First-run verification and training
+
+After installation, visit `/health/live` and `/health/ready`; both should respond with HTTP 200 when all services are healthy. Use `/catalogue.html` to verify the three synthetic listings on a fresh database, `/account.html` to register a disposable account, and `/lab.html` for the learning dashboard. See [TRAINING-GUIDE.md](TRAINING-GUIDE.md) for local account verification and supported training activities. Do not use real personal information or payment credentials.
+
+For Windows-specific acceptance and evidence collection, follow [WINDOWS-ACCEPTANCE.md](WINDOWS-ACCEPTANCE.md).
 
 ## Lifecycle
 
@@ -49,4 +77,4 @@ If Docker is unavailable, install/start it separately. If the loopback port is b
 
 ## Validation
 
-Linux container installation is exercised from the actual release-candidate ZIP in GitHub CI. Windows PowerShell configuration and syntax checks run on a Windows runner; native Docker Desktop installation requires manual validation on a Windows machine. The package is a candidate pending owner approval, not a published stable release.
+Linux container installation is exercised from the actual release-candidate ZIP in GitHub CI. Windows PowerShell configuration and syntax checks run on a Windows runner; native Docker Desktop installation requires manual validation on a Windows machine. The owner has approved stable publication conditional on native Windows acceptance and release integrity. The latter passed in CI; the former still requires a real Windows Docker Desktop environment. The package remains an unpublished release candidate.

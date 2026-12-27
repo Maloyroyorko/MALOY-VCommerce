@@ -1,14 +1,40 @@
 # MALOY VCommerce 1.0.0
 
-**A real commerce application foundation and web/API security research platform.**
+**A functional, multi-role commerce application and local defensive Web/API security training platform.**
 
 > Credit to: **Maloy Roy Orko – Web Security Insights**
 
-MALOY VCommerce is a multi-role commerce application under active development, designed around persistent customer, seller and administrator workflows, a versioned REST API, a local OAuth 2.0 / OIDC provider and isolated security research services. The current implementation provides real application code, persistent records and defensive security regression tests. It is not a fully exploitable vulnerable edition or a separately patched edition.
+MALOY VCommerce is a multi-role commerce application designed around persistent customer, seller and administrator workflows, a versioned REST API, a local OAuth 2.0 / OIDC provider and isolated security research services. The current implementation provides real application code, persistent records and defensive security regression tests. It is not a fully exploitable vulnerable edition or a separately patched edition.
 
-## Install locally
+## Release candidate and quick start
 
-Linux/Kali: `bash install.sh`. Windows PowerShell 7: `pwsh -File .\\install.ps1`. Requires Docker with Compose v2; see [installation manual](docs/INSTALLATION.md). The installers generate local secrets and initialize the database. No stable release has been published.
+**Version:** 1.0.0 release candidate · **License:** MIT · **Deployment:** local only.
+
+Download the [verified candidate ZIP and checksum](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162886055/artifacts/17996717950) (GitHub sign-in may be required; Actions artifacts expire). Extract the outer Actions archive, verify the SHA-256 of the inner application ZIP against `SHA256SUMS.txt`, then extract the application. Docker must be installed and running.
+
+Linux/Kali:
+```bash
+bash install.sh
+```
+
+Windows (PowerShell 7, Docker Desktop with Linux containers):
+```powershell
+pwsh -File .\install.ps1
+```
+
+Open `http://127.0.0.1:8080/` for the storefront and `/lab.html` for training. The installers generate local secrets, initialize the database, prepare a synthetic catalogue and preserve existing configuration. See the [detailed installation guide](docs/INSTALLATION.md), [Windows acceptance checklist](docs/WINDOWS-ACCEPTANCE.md), [training guide](docs/TRAINING-GUIDE.md) and [release notes](docs/RELEASE-NOTES.md). Do not expose this local training deployment publicly.
+
+### Release acceptance
+
+| Check | Status |
+|---|---|
+| Linux/Kali installer and complete package lifecycle | Passed in Ubuntu Linux CI (Docker) |
+| Windows PowerShell syntax, configuration creation and preservation | Passed on Windows CI |
+| Native Windows Docker Desktop Linux-container lifecycle | Pending on a real Windows machine |
+| Package integrity and SHA-256 | Passed in CI |
+| Stable publication | Owner approval conditional on Windows acceptance; not published |
+
+[CI run 52162886055](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162886055) passed both jobs: 76 PHPUnit tests, 5,366 assertions and two JavaScript tests; Linux ZIP installation and local Web/API checks passed.
 
 ## Milestone status
 
@@ -31,7 +57,7 @@ Linux/Kali: `bash install.sh`. Windows PowerShell 7: `pwsh -File .\\install.ps1`
 | M14 | Combined security scenarios | Development acceptance passed |
 | M15 | Security regression | Development acceptance passed |
 | M17 | Documentation and lab UX | Development acceptance passed |
-| M18 | Docker, Linux/Windows installers and release | Candidate CI passed; Windows native validation and stable approval pending |
+| M18 | Docker, Linux/Windows installers and release | Candidate CI passed; conditional owner approval received; native Windows validation pending |
 
 See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and `docs/M02-ACCEPTANCE.md`.
 
@@ -205,11 +231,12 @@ See [M11 implementation](docs/M11-IMPLEMENTATION-STATUS.md), [OWASP API coverage
 
 CI [run 52131164168](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52131164168), implementation commit `de450212467a8e6927cf4eb307005cd11da5744e`: PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **58 tests, 4674 assertions passed** in 24.119 seconds. Composer validation, Docker Compose configuration and isolated Nginx syntax also passed. Initial run 52130912587 failed two legacy cart expectations; the correction verifies rejection of unexpected properties, unchanged state and valid price calculation.
 
-M12 requires approval.
 
 ## M12 task status
 
-See [M12 internal service boundary and acceptance](docs/M12-IMPLEMENTATION-STATUS.md). | Task | Scope | Status |
+See [M12 internal service boundary and acceptance](docs/M12-IMPLEMENTATION-STATUS.md).
+
+| Task | Scope | Status |
 |---|---|---|
 | M12.1 | Trust-boundary and service inventory | Mapped |
 | M12.2 | Fixed destination and protocol | Passed |
@@ -224,11 +251,12 @@ See [M12 internal service boundary and acceptance](docs/M12-IMPLEMENTATION-STATU
 
 [GitHub Actions run 52132580150](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52132580150) on implementation commit `28fd0358451124e6011e8b979c620951fc077948`: success. PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. **63 tests, 4692 assertions passed** in 32.338 seconds. Composer validation, normalized Compose policy, actual isolated document worker runtime, authenticated render and unauthorized denial, absence of an IPv4 default route on the private peer, and Nginx syntax all passed.
 
-M13 requires approval.
 
 ## M13 task status
 
-See [M13 rate limiting, resource controls and concurrency evidence](docs/M13-IMPLEMENTATION-STATUS.md). Run database migrations before serving requests. | Task | Scope | Status |
+See [M13 rate limiting, resource controls and concurrency evidence](docs/M13-IMPLEMENTATION-STATUS.md). Run database migrations before serving requests.
+
+| Task | Scope | Status |
 |---|---|---|
 | M13.1 | Rate policy and finite inventory | Passed |
 | M13.2 | Persistent atomic rate limiting | Passed |
@@ -299,7 +327,7 @@ See [M17 UI/UX and training management](docs/M17-IMPLEMENTATION-STATUS.md) and t
 
 [GitHub Actions run 52137858183](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52137858183) on commit `f0bf8d34999ab445ccbf17a9b29b52ace3d1b72e`: success on first run. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **76 tests, 5366 assertions passed** in 33.106 seconds. Two Node progress-model tests passed. Composer validation, normalized Compose network policy, isolated document worker runtime, Nginx syntax, fresh migration and no-op replay, and deployed Web/API smoke passed. The local headless browser verified live/ready indicators, completed-objective persistence, cancel and confirmed reset, 390px mobile overflow checks, real synthetic catalogue and product detail, and module navigation.
 
-M18 candidate CI passed: CI [52162419530](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162419530), implementation commit `f83a5c1e6093a6bc9f2c7f446a164d582280e677`. Both jobs passed; 76 PHPUnit tests / 5366 assertions, two Node tests, deployed browser/API checks and Linux installation from ZIP. Windows PowerShell config passed; full native Windows Docker Desktop validation is outstanding. [Candidate ZIP and checksum](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162419530/artifacts/17996054231). Stable publication requires final owner approval. See [installation manual](docs/INSTALLATION.md) and [M18 acceptance](docs/M18-IMPLEMENTATION-STATUS.md).
+M18 acceptance: [CI run 52162886055](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162886055) (commit `e46d881f279d5ac1650546d46ba25cac98d6d803`) passed both jobs, including archive and extracted Linux lifecycle. The [verified candidate ZIP and checksum](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162886055/artifacts/17996717950) is associated with that tested commit. Windows PowerShell config passed; full native Windows Docker Desktop validation remains outstanding. Conditional stable publication approval has been received; the Windows gate remains open. See [installation manual](docs/INSTALLATION.md) and [M18 acceptance](docs/M18-IMPLEMENTATION-STATUS.md).
 
 ## Technology baseline
 
@@ -503,7 +531,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52137858183](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52137858183), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 76 tests and 5366 assertions passed; two JavaScript tests, deployed browser smoke, Composer, Compose network policy, isolated worker runtime, Nginx syntax and deployed Web/API regression passed. Full interactive protected commerce workflows, host/IPv6 review, independent accessibility review and final distribution acceptance remain pending.
+Verified development acceptance: [CI run 52162886055](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162886055), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 76 tests and 5366 assertions passed; two JavaScript tests, deployed browser smoke, Composer, Compose network policy, isolated worker runtime, Nginx syntax and deployed Web/API regression passed. Full interactive protected commerce workflows, host/IPv6 review, independent accessibility review and final distribution acceptance remain pending.
 
 ## Repository map
 
@@ -521,7 +549,7 @@ storage/              Private runtime logs/cache/files
 
 ## Security and safety
 
-The foundation does not expose a vulnerable mode. Future intentionally vulnerable features must run in an isolated local lab with bounded resource consumption and no public exposure of internal services. Do not deploy a vulnerable profile to the public internet.
+This application does not expose an intentionally vulnerable mode. Use the defensive training workflows on loopback with synthetic data only; it is not a security certification or a production deployment guide.
 
 ## License
 
