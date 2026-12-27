@@ -13,7 +13,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M00 | Architecture and specification | Defined |
 | M01 | Project foundation | Acceptance pending |
 | M02 | Authentication and user management | Development acceptance passed |
-| M03 | Product catalogue | Implemented; CI pending |
+| M03 | Product catalogue | Development acceptance passed |
 | M04 | Cart and wishlist | Not started |
 | M05 | Checkout and payments | Not started |
 | M06 | Seller/admin | Planned |
@@ -46,6 +46,23 @@ See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and
 | M02.8 | RBAC and permission middleware | Implemented; CI passed |
 | M02.9 | Session management and audit events | Implemented; CI passed |
 | M02.10 | Security and integration regression | 27 tests, 235 assertions passed |
+
+## M03 task status
+
+See [M03 implementation and acceptance](docs/M03-IMPLEMENTATION-STATUS.md).
+
+| Task | Scope | Status |
+|---|---|---|
+| M03.1 | Category, brand and seller identity | Passed |
+| M03.2 | Product, variant, inventory schema | Passed |
+| M03.3 | Catalogue listing and detail | Passed |
+| M03.4 | Search, filters, sorting, pagination | Passed |
+| M03.5 | Variant pricing and stock | Passed |
+| M03.6 | Product images | Passed |
+| M03.7 | Seller and administrator authorization | Passed |
+| M03.8 | REST API | Passed |
+| M03.9 | Synthetic product seed | Passed |
+| M03.10 | Regression and HTTP acceptance | 32 tests, 323 assertions passed |
 
 ## Technology baseline
 
@@ -184,7 +201,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52106451721](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52106451721), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 27 tests and 235 assertions passed. Real loopback PHP HTTP workflows passed; interactive browser execution, Docker/Nginx/PHP-FPM deployment and independent security review are not yet verified. M01 deployment acceptance remains open.
+Latest development acceptance: [CI run 52115263388](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52115263388), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 32 tests and 323 assertions passed. Real loopback PHP HTTP workflows passed; interactive browser execution, Docker/Nginx/PHP-FPM deployment and independent security review remain unverified. M01 deployment acceptance remains open.
 
 ## Repository map
 
