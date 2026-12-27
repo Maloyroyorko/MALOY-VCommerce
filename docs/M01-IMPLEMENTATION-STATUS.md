@@ -45,3 +45,7 @@
 This execution environment has PHP 8.4.24 CLI, but Composer, PHPUnit and Docker are not installed, and PHP reports no PDO drivers. Therefore MySQL connection, migration execution, PHPUnit, Docker startup and Nginx/PHP-FPM integration remain unverified. The live readiness endpoint correctly fails closed with HTTP 503 rather than claiming database health.
 
 **M01 is not complete.** The source package is ready for execution in a provisioned PHP 8.4 / MySQL 8.4 / Docker environment. Run the commands in `docs/ACCEPTANCE-M01.md` and update this register only with captured results. M02 has now been started. M01 remains open; no milestone completion is claimed.
+
+## Subsequent CI verification
+
+[CI run 52104397287](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52104397287) passed Composer validation and 16 PHPUnit tests (68 assertions) on PHP 8.4.29 and MySQL 8.4.13. Identity migration and PDO integration are verified within that suite. Docker/Nginx/PHP-FPM and health endpoint end-to-end acceptance remain open, as does verification of the missing repository branding assets and environment example. Earlier environment limitations above describe the original local execution, not this CI run.

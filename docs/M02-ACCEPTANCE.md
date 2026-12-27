@@ -15,3 +15,5 @@ M02 is complete only when all tasks M02.1–M02.10 are implemented and verified.
 - [ ] M01 regression suite continues to pass.
 
 No M02 task is complete based solely on documentation or a stub. Every task needs working code, persistence and test evidence.
+
+M02.3 service/controller integration passed in [CI run 52104397287](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52104397287). Deployed HTTP acceptance remains pending. M02.2 tests passed, but complete transactional/audit acceptance remains open.

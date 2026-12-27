@@ -26,7 +26,7 @@ See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and
 |---|---|---|
 | M02.1 | Identity schema and role seeding | Implemented; CI passed |
 | M02.2 | Registration and duplicate-account protection | Implemented; CI passed |
-| M02.3 | Login/logout and session rotation | Implemented; acceptance pending |
+| M02.3 | Login/logout and session rotation | API integration tests passed; HTTP acceptance pending |
 | M02.4 | Password management | Pending |
 | M02.5 | Password reset | Pending |
 | M02.6 | Email verification | Pending |
