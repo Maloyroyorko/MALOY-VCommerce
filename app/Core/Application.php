@@ -1,12 +1,16 @@
 <?php
 declare(strict_types=1);
 namespace MaloyVCommerce\Core;
-use MaloyVCommerce\Core\Database\Database;use MaloyVCommerce\Core\Http\{Request,Response,ApiResponse};use MaloyVCommerce\Core\Logging\Logger;
+use MaloyVCommerce\Core\Database\Database;use MaloyVCommerce\Core\Http\{Request,Response,ApiResponse,SecurityHeaders};use MaloyVCommerce\Core\Logging\Logger;
 final class Application {
  public function __construct(private readonly Router $router,private readonly Config $config,private readonly Logger $logger,private readonly Database $database){}
  public function run(Request $request):void{
   $id=bin2hex(random_bytes(12));$api=ApiResponse::applies($request);
-  $this->logger->info('HTTP request',['request_id'=>$id,'method'=>$request->method,'path'=>$request->path]);
+  $path=Request::normalizePath($request->path);
+  $method=strtoupper($request->method);
+  // Keep the log to registered route labels, not arbitrary incoming paths or query data.
+  $label=in_array($method.' '.$path,$this->router->operations(),true)?$path:'[unmatched]';
+  $this->logger->info('HTTP request',['request_id'=>$id,'method'=>in_array($method,['GET','POST','PUT','DELETE','PATCH','HEAD','OPTIONS'],true)?$method:'OTHER','path'=>$label]);
   try{$response=$api&&strlen($request->body)>Request::MAX_BODY_BYTES?Response::json(['error'=>'Body too large.'],413):$this->router->dispatch($request);}
   catch(\Throwable $e){
    if(!$api)throw $e;
@@ -14,7 +18,7 @@ final class Application {
    $response=Response::json(['error'=>'Internal Server Error'],500);
   }
   if($api)$response=ApiResponse::finalize($response,$id);
-  header('X-Request-ID: '.$id);header('X-Content-Type-Options: nosniff');header('Referrer-Policy: strict-origin-when-cross-origin');
-  $response->send();
+  header_remove('X-Powered-By');header('X-Request-ID: '.$id);
+  SecurityHeaders::apply($response)->send();
  }
 }

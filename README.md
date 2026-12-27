@@ -20,7 +20,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M07 | REST API | Development acceptance passed |
 | M08 | OAuth/OIDC | Development acceptance passed |
 | M09 | Document and internal services | Development acceptance passed |
-| M10 | Web security testing | Awaiting approval |
+| M10 | Web security testing | Implementation submitted; CI pending |
 | M11 | API security testing | Planned |
 | M12 | SSRF security assessment | Planned |
 | M13 | Resource limits and concurrency testing | Planned |
@@ -165,6 +165,23 @@ See [M09 implementation and setup](docs/M09-IMPLEMENTATION-STATUS.md).
 | M09.8 | Document workspace and REST contract | Contract and JS syntax passed; interactive review pending |
 | M09.9 | Document lifecycle audit events | Passed |
 | M09.10 | Integration and regression | 52 tests, 4358 assertions passed |
+
+## M10 task status
+
+See [M10 implementation](docs/M10-IMPLEMENTATION-STATUS.md) and [OWASP Top 10:2025 coverage matrix](docs/M10-OWASP-COVERAGE.md).
+
+| Task | Scope | Status |
+|---|---|---|
+| M10.1 | OWASP control coverage matrix | CI pending |
+| M10.2 | Authentication and password storage checks | CI pending |
+| M10.3 | Authorization and ownership regression | CI pending |
+| M10.4 | Input and error handling checks | CI pending |
+| M10.5 | Session and revocation checks | CI pending |
+| M10.6 | File and document handling checks | CI pending |
+| M10.7 | Security headers and browser configuration | CI pending |
+| M10.8 | Logging and credential redaction | CI pending |
+| M10.9 | Docker and Nginx configuration checks | CI pending |
+| M10.10 | Full defensive regression and CI | CI pending |
 
 ## Technology baseline
 

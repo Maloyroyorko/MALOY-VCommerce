@@ -170,12 +170,17 @@ final class CheckoutTest extends TestCase
             self::assertSame(401,$call('GET','documents')[0]);self::assertSame(200,$call('GET','documents',$tokenA)[0]);
             self::assertSame(404,$call('POST','documents/invoice',$tokenA,['order_ref'=>$ref])[0]);
             self::assertSame(415,$call('POST','documents?title=Fixture',$tokenA,['text'=>'note'])[0]);
+            self::assertSame(422,$call('POST','documents?title=Fixture',$tokenA,'','text/plain')[0]);
+            self::assertSame(422,$call('POST','documents?title=Fixture',$tokenA,"fixture\x00text",'text/plain')[0]);
             $content="Private fixture note\nSecond line.";
             [$status,$doc]=$call('POST','documents?title=Fixture%20note',$tokenA,$content,'text/plain');
             self::assertSame(201,$status);self::assertSame(hash('sha256',$content),$doc['sha256']);self::assertSame(strlen($content),(int)$doc['size_bytes']);
             $id=$doc['public_id'];self::assertSame(404,$call('GET','documents/download?ref='.$id,$tokenB)[0]);
             self::assertSame(404,$call('DELETE','documents',$tokenB,['ref'=>$id])[0]);self::assertSame([],$call('GET','documents',$tokenB)[1]['items']);
             [$status,,$raw,$headers]=$call('GET','documents/download?ref='.$id,$tokenA);self::assertSame(200,$status);self::assertSame($content,$raw);self::assertStringContainsString('content-disposition: attachment',strtolower(implode("\n",$headers)));
+            self::assertStringContainsString('x-content-type-options: nosniff',strtolower(implode("\n",$headers)));
+            self::assertStringContainsString("default-src 'none'; sandbox",strtolower(implode("\n",$headers)));
+            self::assertStringContainsString('cache-control: no-store',strtolower(implode("\n",$headers)));
             self::assertSame(413,$call('POST','documents?title=Large',$tokenA,str_repeat('a',262145),'text/plain')[0]);
             self::assertSame('paid',$this->checkout->settle($a,$ref,'pay')['status']);
             self::assertSame(404,$call('POST','documents/invoice',$tokenB,['order_ref'=>$ref])[0]);

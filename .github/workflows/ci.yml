@@ -31,6 +31,20 @@ jobs:
         run: composer install --no-interaction --prefer-dist
       - name: Validate Composer manifest
         run: composer validate --strict
+      - name: Validate local Docker Compose configuration
+        env:
+          DB_PASSWORD: fixture-config-only
+          MYSQL_ROOT_PASSWORD: fixture-config-only
+          DOCUMENT_SERVICE_TOKEN: "0000000000000000000000000000000000000000000000000000000000000000"
+        run: |
+          cp .env.example .env
+          trap 'rm -f .env' EXIT
+          docker compose --profile document-service --profile checkout-worker config --quiet
+      - name: Validate isolated Nginx configuration syntax
+        run: >-
+          docker run --rm --network none --add-host app:127.0.0.1
+          --mount "type=bind,source=$PWD/nginx/default.conf,target=/etc/nginx/conf.d/default.conf,readonly"
+          nginx:1.27-alpine nginx -t
       - name: Run PHPUnit and MySQL integration tests
         env:
           APP_ENV: testing
