@@ -1,0 +1,3 @@
+<?php
+declare(strict_types=1);
+return static function(\PDO $pdo):void{$pdo->exec("CREATE TABLE IF NOT EXISTS audit_logs(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,actor_user_id BIGINT UNSIGNED NULL,action VARCHAR(120) NOT NULL,object_type VARCHAR(120) NULL,object_id VARCHAR(120) NULL,request_id CHAR(24) NULL,metadata JSON NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,INDEX idx_audit_actor_created(actor_user_id,created_at),INDEX idx_audit_object(object_type,object_id),CONSTRAINT fk_audit_actor FOREIGN KEY(actor_user_id) REFERENCES users(id) ON DELETE SET NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");};
