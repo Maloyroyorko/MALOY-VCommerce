@@ -15,8 +15,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M02 | Authentication and user management | Development acceptance passed |
 | M03 | Product catalogue | Development acceptance passed |
 | M04 | Cart and wishlist | Development acceptance passed |
-| M05 | Checkout and payments | Implemented; CI pending |
-| M06 | Seller/admin | Planned |
+| M05 | Checkout and payments | Development acceptance passed |
+| M06 | Seller/admin | Awaiting approval |
 | M07 | REST API | Planned |
 | M08 | OAuth/OIDC | Planned |
 | M09 | Document and internal services | Planned |
@@ -81,6 +81,19 @@ See [M04 implementation and acceptance](docs/M04-IMPLEMENTATION-STATUS.md).
 ## M05 task status
 
 See [M05 implementation and acceptance](docs/M05-IMPLEMENTATION-STATUS.md).
+
+| Task | Scope | Status |
+|---|---|---|
+| M05.1 | Order schema | Passed |
+| M05.2 | Checkout and idempotency | Passed |
+| M05.3 | Shipping address snapshot | Passed |
+| M05.4 | Pricing and coupons | Passed |
+| M05.5 | Reservation and expiry | Passed |
+| M05.6 | Local test payment | Passed |
+| M05.7 | Order state and audit | Passed |
+| M05.8 | History and test invoices | API passed; interactive browser review pending |
+| M05.9 | Cancellation and consistency | Passed |
+| M05.10 | Integration and regression | 42 tests, 479 assertions passed |
 
 ## Technology baseline
 
@@ -261,7 +274,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52116363749](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52116363749), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 38 tests and 413 assertions passed. Real loopback PHP HTTP workflows passed; interactive browser execution, Docker/Nginx/PHP-FPM deployment and independent security review remain unverified. M01 deployment acceptance remains open.
+Latest development acceptance: [CI run 52118676073](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52118676073), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 42 tests and 479 assertions passed. The initial M05 run caught a database deadlock in competing checkout; the fix removed unnecessary order-range locks and added bounded transaction retries. The corrected suite passed. Real loopback PHP HTTP workflows passed; interactive browser execution, Docker/Nginx/PHP-FPM deployment and independent security review remain unverified. M01 deployment acceptance remains open.
 
 ## Repository map
 

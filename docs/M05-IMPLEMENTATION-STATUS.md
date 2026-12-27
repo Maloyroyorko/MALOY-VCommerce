@@ -1,7 +1,7 @@
 # M05 — Checkout & Payments
 Credit to: Maloy Roy Orko – Web Security Insights
 
-Status: implemented; CI acceptance pending.
+Status: development acceptance passed; interactive browser and deployment acceptance pending.
 
 | Task | Deliverable |
 |---|---|
@@ -26,4 +26,6 @@ Status: implemented; CI acceptance pending.
 - Interactive browser, Docker/Nginx deployment, and independent security acceptance remain pending. Browser login tokens remain in memory.
 
 ## Verification
-CI pending. Acceptance covers actual persistence, owned addresses, replay, payment uniqueness, coupon recording, stock reservation/consumption/release, two competing checkouts and loopback HTTP.
+[Initial run 52118493481](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52118493481) found a checkout deadlock (MySQL 1213); 42 tests, 475 assertions, 1 failure. Correction commit `3a8686f838d6f9724d595b9fe166bc346de9e8e5` removes unnecessary order range locks (user-row lock serializes same-account actions) and retries transient database lock failures at most twice after rollback. The corrected [CI run 52118676073](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52118676073), job 161158214693, succeeded: PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58; exact result `OK (42 tests, 479 assertions)`, 30.447 seconds, 10 MB. Composer manifest validation succeeded. Checkout JavaScript syntax parsed without execution. Acceptance covers actual persistence, owned addresses, replay, payment uniqueness, coupon recording, stock reservation/consumption/release, two competing checkouts and loopback HTTP.
+
+M06 awaits approval. The separate local executor failed to initialize; test execution evidence is GitHub Actions. Docker worker launch and interactive browser behavior are not certified by this run.
