@@ -58,6 +58,9 @@ final class CatalogueHttpTest extends TestCase
             self::assertSame(200,$status);self::assertSame('80.00',$cart['total']);
             self::assertSame([],$call('GET','/api/v1/wishlist',null,$token)[1]['items']);
             [$status,$cart]=$call('PUT','/api/v1/cart/items',['variant_id'=>$variant['id'],'quantity'=>3,'price'=>'0.01'],$token);
+            self::assertSame(422,$status);
+            self::assertSame('80.00',$call('GET','/api/v1/cart',null,$token)[1]['total']);
+            [$status,$cart]=$call('PUT','/api/v1/cart/items',['variant_id'=>$variant['id'],'quantity'=>3],$token);
             self::assertSame(200,$status);self::assertSame('120.00',$cart['total']);
             self::assertSame(422,$call('POST','/api/v1/cart/items',['variant_id'=>$variant['id'],'quantity'=>9],$token)[0]);
             self::assertSame(9,(int)$call('GET','/api/v1/catalogue/product?id='.$id)[1]['available']);

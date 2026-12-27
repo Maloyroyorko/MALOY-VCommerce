@@ -107,7 +107,7 @@ final class ShoppingTest extends TestCase
         $expired=$prefix.'-OLD';$this->shop->saveCoupon(['code'=>$expired,'kind'=>'fixed','amount_minor'=>100,'ends_at'=>'2020-01-01 00:00:00']);self::assertFalse($this->shop->applyCoupon($a,$expired));
         $future=$prefix.'-NEW';$this->shop->saveCoupon(['code'=>$future,'kind'=>'fixed','amount_minor'=>100,'starts_at'=>'2037-01-01 00:00:00']);self::assertFalse($this->shop->applyCoupon($a,$future));
     }
-    public function testControllerPermissionsAndIgnoresClientPrice():void
+    public function testControllerPermissionsAndRejectsExtraProperties():void
     {
         [$a,$aEmail]=$this->account();[$admin,$adminEmail]=$this->account('administrator');
         $s=new SessionService($this->pdo);$mw=new PermissionMiddleware($s,new PermissionService($this->pdo));$ctl=new ShoppingController($this->shop);
@@ -116,6 +116,8 @@ final class ShoppingTest extends TestCase
         $next=fn(Request $r,int $id):Response=>$ctl->handle($r,$id,'cart.add');
         self::assertSame(401,$mw->handle(new Request('POST','/'),'shopping.own',$next)->status);
         $result=$mw->handle($r($at,['variant_id'=>$this->variant,'quantity'=>2,'user_id'=>$admin,'price'=>'0.01']),'shopping.own',$next);
+        self::assertSame(422,$result->status);self::assertSame([],$this->shop->cart($a)['items']);
+        $result=$mw->handle($r($at,['variant_id'=>$this->variant,'quantity'=>2]),'shopping.own',$next);
         self::assertSame(200,$result->status);self::assertSame('20.30',json_decode($result->body,true)['total']);self::assertSame([],$this->shop->cart($admin)['items']);
         self::assertSame(422,$mw->handle($r($at,['variant_id'=>$this->variant,'quantity'=>-1]),'shopping.own',$next)->status);
         $coupon=fn(Request $r,int $id):Response=>$ctl->handle($r,$id,'coupons.save');
