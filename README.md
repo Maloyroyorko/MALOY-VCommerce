@@ -28,12 +28,12 @@ See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and
 | M02.2 | Registration and duplicate-account protection | Implemented; CI passed |
 | M02.3 | Login/logout and session rotation | API integration tests passed; HTTP acceptance pending |
 | M02.4 | Password management | API integration tests passed; HTTP acceptance pending |
-| M02.5 | Password reset | Pending |
-| M02.6 | Email verification | Pending |
-| M02.7 | Profile and address management | Pending |
-| M02.8 | RBAC and permission middleware | Pending |
-| M02.9 | Session management and audit events | Pending |
-| M02.10 | Security and integration regression | Pending |
+| M02.5 | Password reset | Implemented; CI pending |
+| M02.6 | Email verification | Implemented; CI pending |
+| M02.7 | Profile and address management | Implemented; CI pending |
+| M02.8 | RBAC and permission middleware | Implemented; CI pending |
+| M02.9 | Session management and audit events | Implemented; CI pending |
+| M02.10 | Security and integration regression | Tests added; CI pending |
 
 ## Technology baseline
 
@@ -96,7 +96,7 @@ Content type: `application/json`
 }
 ```
 
-Passwords must be 12–72 bytes. New accounts are pending until the email-verification workflow is implemented in M02.6. The endpoint returns a generic accepted response for both new and already-registered addresses to reduce account enumeration. It does not create a seller or administrator account.
+Passwords must be 12–72 bytes. New accounts are pending until email verification. The endpoint returns a generic accepted response for both new and already-registered addresses to reduce account enumeration. It does not create a seller or administrator account.
 
 ## Session API (M02.3)
 
@@ -104,11 +104,30 @@ Passwords must be 12–72 bytes. New accounts are pending until the email-verifi
 - `GET /api/v1/auth/session` — returns the authenticated user ID.
 - `POST /api/v1/auth/logout` — revokes the presented token and returns HTTP 204.
 
-Send the session token only in the Authorization header as a Bearer token. Tokens expire after eight hours, are stored only as SHA-256 digests, and are replaced on login; a supplied previous token for the same account is revoked. Responses are not cacheable. Use TLS outside loopback development. Public registration is still pending email verification; active account fixtures are used only in integration tests. Browser login UI and login throttling remain future work.
+Send the session token only in the Authorization header as a Bearer token. Tokens expire after eight hours, are stored only as SHA-256 digests, and are replaced on login; a supplied previous token for the same account is revoked. Responses are not cacheable. Use TLS outside loopback development. The account centre at /account.html uses in-memory bearer tokens. Email verification is required before login. Additional login throttling remains future work.
 
 ## Password management API (M02.4)
 
 `POST /api/v1/auth/password` requires an active, verified account, a valid Bearer session token, and JSON containing `current_password` and `new_password`. The replacement must differ from the current password and contain 12–72 bytes without NUL characters. On success the endpoint returns HTTP 204 and revokes **all** the account's sessions, including the calling session. Log in again with the replacement password. The password update, revocations and secret-free audit event commit atomically. Failed authentication returns HTTP 401; invalid input returns HTTP 422 (malformed JSON 400, unsupported type 415, oversized body 413). Other accounts' sessions are unaffected.
+
+## Recovery and account API (M02.5–M02.9)
+
+All token requests return a generic accepted response. Request verification after registration and obtain the message through the local operator mailbox. The raw message is delivered only to `storage/private/mail` (not served over HTTP); the database stores token digests. Verification expires after 60 minutes, password reset after 30 minutes. A per-account 60-second issuance cooldown applies. Remove old local mail files as part of routine administration. The local mailbox is not external SMTP or a production delivery service.
+
+| Method | Path | JSON input |
+|---|---|---|
+| POST | /api/v1/auth/verify/request | email |
+| POST | /api/v1/auth/verify/confirm | token |
+| POST | /api/v1/auth/reset/request | email |
+| POST | /api/v1/auth/reset/confirm | token, new_password |
+| GET, PUT, DELETE | /api/v1/profile | display_name, phone, date_of_birth (PUT) |
+| GET, POST, PUT, DELETE | /api/v1/addresses | address fields; integer id for update/delete |
+| GET | /api/v1/sessions | — |
+| POST | /api/v1/sessions/revoke | integer id |
+| GET | /api/v1/audit | — |
+| GET | /api/v1/admin/summary | administrator permission required |
+
+Profile and address operations use the authenticated user's identity, never a user ID from the request body. PUT replaces the editable fields. Run the role seeder after updating existing installations. Open /account.html for the browser account centre. Tokens remain in memory, so a page reload requires login again. Set DB_HOST=127.0.0.1 for non-Docker local setup.
 
 ## Tests
 

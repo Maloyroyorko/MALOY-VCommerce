@@ -28,6 +28,7 @@ final class RegistrationController
             return Response::json(['error' => 'Content-Type must be application/json.'], 415);
         }
 
+        if (strlen($request->body) > 8192) return Response::json(['error' => 'Body too large.'], 413);
         try {
             $payload = json_decode($request->body, true, 16, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
@@ -52,7 +53,7 @@ final class RegistrationController
         }
 
         return Response::json([
-            'message' => 'Registration request received. Account activation is not yet available.',
+            'message' => 'Registration request received. Request email verification to activate your account.',
         ], 202);
     }
 }

@@ -45,4 +45,34 @@ $router->post('/api/v1/auth/password', static function (Request $request) use ($
     return (new PasswordController(new PasswordService($database->connection())))->change($request);
 });
 
+$recovery = static fn() => new \MaloyVCommerce\Controllers\RecoveryController(
+    new \MaloyVCommerce\Services\Auth\RecoveryService($database->connection(),
+        new \MaloyVCommerce\Services\Auth\LocalMailbox(BASE_PATH . '/storage/private/mail')));
+$router->post('/api/v1/auth/reset/request', static fn(Request $r): Response => $recovery()->issue($r, 'reset'));
+$router->post('/api/v1/auth/reset/confirm', static fn(Request $r): Response => $recovery()->consume($r, 'reset'));
+$router->post('/api/v1/auth/verify/request', static fn(Request $r): Response => $recovery()->issue($r, 'verify'));
+$router->post('/api/v1/auth/verify/confirm', static fn(Request $r): Response => $recovery()->consume($r, 'verify'));
+
+foreach ([
+    ['GET', '/api/v1/profile', 'profile.own', 'profile.read'],
+    ['PUT', '/api/v1/profile', 'profile.own', 'profile.update'],
+    ['DELETE', '/api/v1/profile', 'profile.own', 'profile.clear'],
+    ['GET', '/api/v1/addresses', 'address.own', 'address.list'],
+    ['POST', '/api/v1/addresses', 'address.own', 'address.create'],
+    ['PUT', '/api/v1/addresses', 'address.own', 'address.update'],
+    ['DELETE', '/api/v1/addresses', 'address.own', 'address.delete'],
+    ['GET', '/api/v1/sessions', 'session.own', 'session.list'],
+    ['POST', '/api/v1/sessions/revoke', 'session.own', 'session.revoke'],
+    ['GET', '/api/v1/audit', 'audit.own', 'audit.list'],
+    ['GET', '/api/v1/admin/summary', 'admin.summary', 'admin.summary'],
+] as [$method, $path, $permission, $action]) {
+    $router->add($method, $path, static function (Request $request) use ($database, $permission, $action): Response {
+        $pdo = $database->connection();
+        $middleware = new \MaloyVCommerce\Core\Http\PermissionMiddleware(
+            new SessionService($pdo), new \MaloyVCommerce\Services\Auth\PermissionService($pdo));
+        $controller = new \MaloyVCommerce\Controllers\AccountController(new \MaloyVCommerce\Services\Auth\AccountService($pdo));
+        return $middleware->handle($request, $permission, static fn(Request $r, int $id): Response => $controller->handle($r, $id, $action));
+    });
+}
+
 (new Application($router, $config, $logger, $database))->run(Request::fromGlobals());

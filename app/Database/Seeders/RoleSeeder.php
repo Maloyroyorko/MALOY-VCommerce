@@ -26,6 +26,24 @@ final class RoleSeeder
             foreach (self::ROLES as [$name, $description]) {
                 $statement->execute(['name' => $name, 'description' => $description]);
             }
+            $grants = [
+                'customer' => ['profile.own', 'address.own', 'session.own', 'audit.own'],
+                'seller' => ['profile.own', 'address.own', 'session.own', 'audit.own'],
+                'researcher' => ['profile.own', 'address.own', 'session.own', 'audit.own'],
+                'administrator' => ['profile.own', 'address.own', 'session.own', 'audit.own', 'admin.summary'],
+            ];
+            $permission = $pdo->prepare('INSERT INTO permissions (permission_key) VALUES (:key)
+                ON DUPLICATE KEY UPDATE permission_key = VALUES(permission_key)');
+            $grant = $pdo->prepare('INSERT INTO role_permissions (role_id, permission_id)
+                SELECT r.id, p.id FROM roles r CROSS JOIN permissions p
+                WHERE r.name = :role AND p.permission_key = :key
+                ON DUPLICATE KEY UPDATE role_id = VALUES(role_id)');
+            foreach ($grants as $role => $keys) {
+                foreach ($keys as $key) {
+                    $permission->execute(['key' => $key]);
+                    $grant->execute(['role' => $role, 'key' => $key]);
+                }
+            }
             $pdo->commit();
         } catch (\Throwable $exception) {
             if ($pdo->inTransaction()) {

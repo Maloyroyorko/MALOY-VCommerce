@@ -1,0 +1,100 @@
+<?php
+declare(strict_types=1);
+namespace MaloyVCommerce\Tests\Integration;
+
+use MaloyVCommerce\Core\Config;
+use MaloyVCommerce\Core\Database\{Database,MigrationRunner};
+use MaloyVCommerce\Core\Logging\Logger;
+use MaloyVCommerce\Database\Seeders\RoleSeeder;
+use PHPUnit\Framework\TestCase;
+
+final class IdentityHttpTest extends TestCase
+{
+    public function testRealHttpIdentityWorkflow(): void
+    {
+        if (getenv('DB_INTEGRATION_TESTS') !== '1') self::markTestSkipped('Disposable MySQL required.');
+        $pdo = (new Database(Config::load(BASE_PATH . '/.env'), new Logger(BASE_PATH . '/storage/logs/test.log','error')))->connection();
+        (new MigrationRunner($pdo, BASE_PATH . '/database/migrations'))->migrate();
+        (new RoleSeeder())->run($pdo);
+        $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+        self::assertIsResource($socket);
+        $host = stream_socket_get_name($socket,false);
+        fclose($socket);
+        $log = tempnam(sys_get_temp_dir(),'vcommerce-http-');
+        $proc = proc_open([PHP_BINARY,'-S',$host,'-t',BASE_PATH . '/public'],[0=>['pipe','r'],1=>['file',$log,'a'],2=>['file',$log,'a']],$pipes,BASE_PATH);
+        self::assertIsResource($proc);
+        fclose($pipes[0]);
+        $email = 'http-' . bin2hex(random_bytes(8)) . '@example.test';
+        $password = 'http-original-test-password';
+        $mail = BASE_PATH . '/storage/private/mail';
+        $call = static function(string $method,string $path,?array $data=null,?string $token=null) use ($host): array {
+            $headers = "Content-Type: application/json\r\n";
+            if ($token !== null) $headers .= "Authorization: Bearer " . $token . "\r\n";
+            $context = stream_context_create(['http'=>['method'=>$method,'header'=>$headers,'content'=>$data === null ? '' : json_encode($data, JSON_THROW_ON_ERROR),'ignore_errors'=>true,'timeout'=>10,'follow_location'=>0]]);
+            $body = file_get_contents('http://' . $host . $path,false,$context);
+            $responseHeaders = http_get_last_response_headers();
+            $status = (int) explode(' ', $responseHeaders[0] ?? '',3)[1];
+            return [$status, json_decode($body ?: '',true), $body];
+        };
+        try {
+            $ready = false;
+            for ($i=0;$i<50;$i++) {
+                $probe = @stream_socket_client('tcp://' . $host,$errno,$errstr,0.1);
+                if (is_resource($probe)) { fclose($probe); $ready = true; break; }
+                usleep(100000);
+            }
+            self::assertTrue($ready);
+            self::assertSame(200,$call('GET','/health/live')[0]);
+            self::assertSame(200,$call('GET','/health/ready')[0]);
+            self::assertSame(200,$call('GET','/account.html')[0]);
+            self::assertSame(404,$call('GET','/api/v1/not-found')[0]);
+            self::assertSame(202,$call('POST','/api/v1/auth/register',['email'=>$email,'password'=>$password])[0]);
+            self::assertSame(401,$call('POST','/api/v1/auth/login',['email'=>$email,'password'=>$password])[0]);
+            self::assertSame(202,$call('POST','/api/v1/auth/verify/request',['email'=>$email])[0]);
+            $verification = null;
+            foreach (glob($mail . '/*.json') ?: [] as $file) {
+                $message = json_decode(file_get_contents($file),true);
+                if ($message['to'] === $email && $message['purpose'] === 'verify') $verification = $message['token'];
+            }
+            self::assertIsString($verification);
+            self::assertSame(204,$call('POST','/api/v1/auth/verify/confirm',['token'=>$verification])[0]);
+            [$status,$login] = $call('POST','/api/v1/auth/login',['email'=>$email,'password'=>$password]);
+            self::assertSame(200,$status);
+            $token = $login['access_token'];
+            self::assertSame(401,$call('GET','/api/v1/profile')[0]);
+            self::assertSame(403,$call('GET','/api/v1/admin/summary',null,$token)[0]);
+            self::assertSame(204,$call('PUT','/api/v1/profile',['display_name'=>'HTTP fixture'],$token)[0]);
+            self::assertSame('HTTP fixture',$call('GET','/api/v1/profile',null,$token)[1]['display_name']);
+            self::assertSame(200,$call('GET','/api/v1/sessions',null,$token)[0]);
+            self::assertSame(204,$call('POST','/api/v1/auth/password',['current_password'=>$password,'new_password'=>'http-replacement-test-password'],$token)[0]);
+            self::assertSame(401,$call('GET','/api/v1/profile',null,$token)[0]);
+            self::assertSame(202,$call('POST','/api/v1/auth/reset/request',['email'=>$email])[0]);
+            $reset = null;
+            foreach (glob($mail . '/*.json') ?: [] as $file) {
+                $message = json_decode(file_get_contents($file),true);
+                if ($message['to'] === $email && $message['purpose'] === 'reset') $reset = $message['token'];
+            }
+            self::assertIsString($reset);
+            self::assertSame(204,$call('POST','/api/v1/auth/reset/confirm',['token'=>$reset,'new_password'=>'http-final-test-password'])[0]);
+            [$status,$login] = $call('POST','/api/v1/auth/login',['email'=>$email,'password'=>'http-final-test-password']);
+            self::assertSame(200,$status);
+            self::assertSame(204,$call('POST','/api/v1/auth/logout',null,$login['access_token'])[0]);
+        } finally {
+            proc_terminate($proc);
+            proc_close($proc);
+            unlink($log);
+            foreach (glob($mail . '/*.json') ?: [] as $file) {
+                $data = json_decode(file_get_contents($file),true);
+                if (($data['to'] ?? '') === $email) unlink($file);
+            }
+            $q = $pdo->prepare('SELECT id FROM users WHERE email = :email');
+            $q->execute(['email'=>$email]);
+            $id = $q->fetchColumn();
+            if ($id !== false) {
+                $pdo->prepare('DELETE FROM audit_logs WHERE actor_user_id = :id')->execute(['id'=>$id]);
+                $pdo->prepare("DELETE FROM audit_logs WHERE actor_user_id IS NULL AND action='user.registered' AND object_id=:id")->execute(['id'=>(string)$id]);
+                $pdo->prepare('DELETE FROM users WHERE id=:id')->execute(['id'=>$id]);
+            }
+        }
+    }
+}

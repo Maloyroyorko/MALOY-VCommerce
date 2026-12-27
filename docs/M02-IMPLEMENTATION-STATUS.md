@@ -1,6 +1,6 @@
 # M02 — Authentication & User Management
 
-**Status:** In progress — M02.1 and M02.2 integration tests passed; M02.3 and M02.4 API integration tests passed; deployed HTTP and browser acceptance pending.  
+**Status:** In progress — M02.1 and M02.2 integration tests passed; M02.3 and M02.4 API integration tests passed; M02.5–M02.9 implemented; full CI acceptance pending.  
 **Dependency:** M01 foundation. M01 remains open pending its environment-backed acceptance evidence.
 
 ## Task register
@@ -11,12 +11,12 @@
 | M02.2 | Registration and duplicate-account handling | Implemented; CI passed | `RegistrationService.php`, `RegistrationController.php`, `RegistrationServiceTest.php` |
 | M02.3 | Login/logout and session rotation | API integration tests passed; HTTP acceptance pending | `SessionService.php`, `SessionController.php`, `SessionServiceTest.php` |
 | M02.4 | Password management | API integration tests passed; HTTP acceptance pending | `PasswordService.php`, `PasswordController.php`, `PasswordServiceTest.php` |
-| M02.5 | Password-reset token workflow | Pending | — |
-| M02.6 | Email verification with local mail capture | Pending | — |
-| M02.7 | Profile and address management | Pending | — |
-| M02.8 | Role/permission service and middleware | Pending | — |
-| M02.9 | Account/session management and audit events | Pending | — |
-| M02.10 | Functional and security regression tests | Pending | — |
+| M02.5 | Password-reset token workflow | Implemented; CI pending | `RecoveryService.php` |
+| M02.6 | Email verification with local mail capture | Implemented; CI pending | `LocalMailbox.php`, `RecoveryController.php` |
+| M02.7 | Profile and address management | Implemented; CI pending | `AccountService.php`, `AccountController.php` |
+| M02.8 | Role/permission service and middleware | Implemented; CI pending | `PermissionService.php`, `PermissionMiddleware.php`, `RoleSeeder.php` |
+| M02.9 | Account/session management and audit events | Implemented; CI pending | `AccountService.php` |
+| M02.10 | Functional and security regression tests | Authored; CI pending | `IdentityWorkflowTest.php`, `IdentityHttpTest.php` |
 
 ## M02.1 schema decisions
 
@@ -34,7 +34,7 @@
 - User, profile, role assignment and audit event are written in one transaction.
 - A pre-check and unique-constraint race handling prevent duplicate accounts.
 - Existing and new email addresses receive the same HTTP response to reduce account enumeration.
-- Email verification and activation are deliberately not claimed; they are M02.6.
+- Email verification and activation are implemented in M02.6.
 
 ## M02.3 session behavior
 
@@ -42,7 +42,7 @@
 - Verified and active user status required on login and session authentication.
 - Eight-hour absolute expiry; previous token for the same account revoked on re-login when supplied.
 - Logout revokes the presented token; login and logout write audit events.
-- Browser authentication, throttling and broader identity security regression remain open.
+- Browser account centre implemented; additional login throttling remains open.
 
 ## M02.4 password management
 
@@ -51,6 +51,15 @@
 - Password hashed via PHP; every session for that account revoked atomically with the update and audit event.
 - No password or token stored in the audit event; failed authentication leaves password and sessions unchanged.
 - The caller must reauthenticate. Password reset and email verification remain separate future tasks.
+
+## M02.5–M02.10
+
+- Reset and verification use random expiring single-use tokens, digest-only database storage, account locks, and private operator-local file delivery. Reset revokes sessions; normal password changes invalidate pending reset tokens.
+- Verification activates pending accounts, not suspended or deleted accounts. Request messages explicitly through the verification endpoint.
+- Profile fields and addresses are owner-scoped; address defaults are updated transactionally; address lists and session/audit lists are capped.
+- Permission middleware authenticates before dispatch, uses seeded grants and denies unknown or missing permission; administrator summary is restricted.
+- The account centre uses same-origin API calls and an in-memory bearer token. No token is stored in browser persistent storage.
+- Regression tests cover service workflows and real loopback HTTP with the PHP development server; Nginx/PHP-FPM and interactive browser verification require separate evidence.
 
 ## CI evidence
 
