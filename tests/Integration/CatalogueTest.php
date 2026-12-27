@@ -89,7 +89,7 @@ final class CatalogueTest extends TestCase
         $data=$this->data('owned');$id=$this->catalogue->saveProduct($a,$data);$v=$this->variant($a,$id,'owned',7);
         self::assertNull($this->catalogue->detail($id,$b));self::assertNull($this->catalogue->saveProduct($b,$data+['id'=>$id]));
         self::assertFalse($this->catalogue->archive($b,$id));self::assertFalse($this->catalogue->setStock($b,$id,$v,1));
-        self::assertNull($this->catalogue->saveVariant($b,['product_id'=>$id,'sku'=>'NO-'.$this->suffix,'label'=>'No']));
+        self::assertNull($this->catalogue->saveVariant($b,['product_id'=>$id,'sku'=>strtoupper('NO-'.$this->suffix),'label'=>'No']));
         $this->pdo->prepare('UPDATE inventory SET reserved_quantity=2 WHERE variant_id=:v')->execute(['v'=>$v]);
         try{$this->catalogue->setStock($a,$id,$v,1);self::fail('Reservation protected');}catch(\InvalidArgumentException){self::assertSame(5,(int)$this->catalogue->detail($id)['available']);}
         self::assertTrue($this->catalogue->setStock($a,$id,$v,10));self::assertSame(8,(int)$this->catalogue->detail($id)['available']);
