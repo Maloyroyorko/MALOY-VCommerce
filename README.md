@@ -19,8 +19,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M06 | Seller/admin | Development acceptance passed |
 | M07 | REST API | Development acceptance passed |
 | M08 | OAuth/OIDC | Development acceptance passed |
-| M09 | Document and internal services | Implementation submitted; CI pending |
-| M10 | Web security testing | Planned |
+| M09 | Document and internal services | Development acceptance passed |
+| M10 | Web security testing | Awaiting approval |
 | M11 | API security testing | Planned |
 | M12 | SSRF security assessment | Planned |
 | M13 | Resource limits and concurrency testing | Planned |
@@ -155,16 +155,16 @@ See [M09 implementation and setup](docs/M09-IMPLEMENTATION-STATUS.md).
 
 | Task | Scope | Status |
 |---|---|---|
-| M09.1 | Persistent document schema and ownership | CI pending |
-| M09.2 | Controlled UTF-8 upload and quota | CI pending |
-| M09.3 | Private storage and checksums | CI pending |
-| M09.4 | Authorized download and deletion | CI pending |
-| M09.5 | Paid order PDF and idempotency | CI pending |
-| M09.6 | Isolated authenticated rendering worker | CI pending |
-| M09.7 | Docker networking and resource controls | CI pending |
-| M09.8 | Document workspace and REST contract | CI pending |
-| M09.9 | Document lifecycle audit events | CI pending |
-| M09.10 | Integration and regression | CI pending |
+| M09.1 | Persistent document schema and ownership | Passed |
+| M09.2 | Controlled UTF-8 upload and quota | Passed |
+| M09.3 | Private storage and checksums | Passed |
+| M09.4 | Authorized download and deletion | Passed |
+| M09.5 | Paid order PDF and idempotency | Passed |
+| M09.6 | Isolated authenticated rendering worker | Passed |
+| M09.7 | Docker networking and resource controls | Static checks passed; deployment review pending |
+| M09.8 | Document workspace and REST contract | Contract and JS syntax passed; interactive review pending |
+| M09.9 | Document lifecycle audit events | Passed |
+| M09.10 | Integration and regression | 52 tests, 4358 assertions passed |
 
 ## Technology baseline
 
@@ -368,7 +368,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52128241212](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52128241212), PHP 8.4.29, MySQL 8.4 service, PHPUnit 11.5.58. All 49 tests and 4081 assertions passed. Interactive browser and Docker/Nginx deployment acceptance remain pending.
+Latest development acceptance: [CI run 52129384235](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52129384235), PHP 8.4.29, MySQL 8.4 service, PHPUnit 11.5.58. All 52 tests and 4358 assertions passed. Interactive browser and Docker/Nginx deployment acceptance remain pending.
 
 ## Repository map
 
