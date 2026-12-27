@@ -17,6 +17,10 @@ Reference: [OWASP Top 10:2025](https://top10.owasp.org/2025/0x00_2025-Introducti
 
 SSRF is included in A01 in the 2025 edition; dedicated internal-service boundary review remains planned for M12. This matrix does not imply that the wider OWASP categories are fully tested or that the application is vulnerability-free. Earlier milestones retain their existing deployment acceptance caveats.
 
+## CI evidence
+
+[Verified run 52130131673](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52130131673): 56 tests, 4423 assertions, Compose configuration and isolated Nginx syntax checks passed. This supports the named selected controls, not comprehensive OWASP certification.
+
 ## Test commands
 
 ```sh

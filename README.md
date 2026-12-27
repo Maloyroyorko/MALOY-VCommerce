@@ -20,8 +20,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M07 | REST API | Development acceptance passed |
 | M08 | OAuth/OIDC | Development acceptance passed |
 | M09 | Document and internal services | Development acceptance passed |
-| M10 | Web security testing | Implementation submitted; CI pending |
-| M11 | API security testing | Planned |
+| M10 | Web security testing | Development acceptance passed |
+| M11 | API security testing | Awaiting approval |
 | M12 | SSRF security assessment | Planned |
 | M13 | Resource limits and concurrency testing | Planned |
 | M14 | Combined security scenarios | Planned |
@@ -172,16 +172,16 @@ See [M10 implementation](docs/M10-IMPLEMENTATION-STATUS.md) and [OWASP Top 10:20
 
 | Task | Scope | Status |
 |---|---|---|
-| M10.1 | OWASP control coverage matrix | CI pending |
-| M10.2 | Authentication and password storage checks | CI pending |
-| M10.3 | Authorization and ownership regression | CI pending |
-| M10.4 | Input and error handling checks | CI pending |
-| M10.5 | Session and revocation checks | CI pending |
-| M10.6 | File and document handling checks | CI pending |
-| M10.7 | Security headers and browser configuration | CI pending |
-| M10.8 | Logging and credential redaction | CI pending |
-| M10.9 | Docker and Nginx configuration checks | CI pending |
-| M10.10 | Full defensive regression and CI | CI pending |
+| M10.1 | OWASP control coverage matrix | Mapped; gaps documented |
+| M10.2 | Authentication and password storage checks | Passed |
+| M10.3 | Authorization and ownership regression | Passed |
+| M10.4 | Input and error handling checks | Passed |
+| M10.5 | Session and revocation checks | Passed |
+| M10.6 | File and document handling checks | Passed |
+| M10.7 | Security headers and browser configuration | HTTP and syntax checks passed; interactive review pending |
+| M10.8 | Logging and credential redaction | Passed |
+| M10.9 | Docker and Nginx configuration checks | Compose and nginx syntax passed; deployment review pending |
+| M10.10 | Full defensive regression and CI | 56 tests, 4423 assertions passed |
 
 ## Technology baseline
 
@@ -385,7 +385,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52129384235](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52129384235), PHP 8.4.29, MySQL 8.4 service, PHPUnit 11.5.58. All 52 tests and 4358 assertions passed. Interactive browser and Docker/Nginx deployment acceptance remain pending.
+Latest development acceptance: [CI run 52130131673](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52130131673), PHP 8.4.29, MySQL 8.4 service, PHPUnit 11.5.58. All 56 tests and 4423 assertions passed; Compose configuration and isolated Nginx syntax passed. Interactive browser and full deployment acceptance remain pending.
 
 ## Repository map
 
