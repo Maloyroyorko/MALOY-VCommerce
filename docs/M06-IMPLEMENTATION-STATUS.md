@@ -1,7 +1,7 @@
 # M06 — Seller & Admin Panel
 Credit to: Maloy Roy Orko – Web Security Insights
 
-Status: implementation complete; CI acceptance pending.
+Status: development acceptance passed; interactive browser and deployment acceptance remain pending.
 
 | Task | Scope |
 |---|---|
@@ -20,4 +20,4 @@ Stores are one per approved seller with unique slugs. Seller analytics are gross
 
 Run migrations and role seeding. Open /management.html for seller or /management.html?mode=admin for administrator; /seller.html remains the catalogue and taxonomy editor. Account authentication is in memory. Pagination is 50 rows. Browser interaction and Docker deployment verification remain pending.
 
-CI acceptance pending.
+Initial [CI run 52123990572](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52123990572) revealed a PHP quoting error in the checkout fulfilment query. Corrected in commit `d36ec0bc6b282698240123d25d0f051a8dac4fc4`. [CI run 52124145034](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52124145034), job 161175646554, succeeded: PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. Exact log: `OK (45 tests, 547 assertions)`, 25.799 seconds, 10 MB. Composer validation passed. Node --check passed for management.js. Tests covered persistent store ownership, duplicate slug isolation, seller scoped stock and paid-order access, invalid transitions, admin role and session management, inventory reservation bounds, audit events, existing checkout regression and actual loopback HTTP. M07 awaits approval. No interactive browser run or Docker/Nginx deployment verification was performed.
