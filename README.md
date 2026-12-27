@@ -23,8 +23,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M10 | Web security testing | Development acceptance passed |
 | M11 | API security testing | Development acceptance passed |
 | M12 | SSRF security assessment | Development acceptance passed |
-| M13 | Resource limits and concurrency testing | Implementation submitted; CI pending |
-| M14 | Combined security scenarios | Planned |
+| M13 | Resource limits and concurrency testing | Development acceptance passed |
+| M14 | Combined security scenarios | Awaiting approval |
 | M15 | Security regression | Planned |
 | M16 | Patched application | Planned |
 | M17 | Documentation and lab UX | Planned |
@@ -225,7 +225,22 @@ M13 requires approval.
 
 ## M13 task status
 
-See [M13 rate limiting, resource controls and concurrency evidence](docs/M13-IMPLEMENTATION-STATUS.md). Run database migrations before serving requests. CI verification pending; M14 remains gated.
+See [M13 rate limiting, resource controls and concurrency evidence](docs/M13-IMPLEMENTATION-STATUS.md). Run database migrations before serving requests. | Task | Scope | Status |
+|---|---|---|
+| M13.1 | Rate policy and finite inventory | Passed |
+| M13.2 | Persistent atomic rate limiting | Passed |
+| M13.3 | Retry-After and API contract | Passed |
+| M13.4 | Request, response and timeout quotas | Implemented; configuration and existing boundary tests passed |
+| M13.5 | Session quota and lock ordering | Passed |
+| M13.6 | Inventory/cart transaction consistency | Existing regression passed |
+| M13.7 | Concurrent settlement and coupon consistency | Passed |
+| M13.8 | Docker and Nginx resource settings | Configuration passed |
+| M13.9 | Bounded concurrency and performance regression | Passed |
+| M13.10 | Full regression and CI | 67 tests, 5141 assertions passed |
+
+[GitHub Actions run 52133813731](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52133813731) on commit `38c9166f689473e72d8bcab145acf3643c61b53d`: success. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **67 tests, 5141 assertions passed** in 29.195 seconds. Composer, normalized Compose network policy, isolated document worker runtime and Nginx syntax passed. Initial run 52133559134 had one legacy assertion expecting the old 513 KiB Nginx cap; the correction requires 512 KiB and verifies the additional edge controls.
+
+M14 requires approval.
 
 ## Technology baseline
 
@@ -429,7 +444,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52132580150](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52132580150), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 63 tests and 4692 assertions passed; Composer, Compose network policy, isolated document worker runtime and Nginx syntax passed. Interactive browser and full commerce deployment acceptance remain pending.
+Latest development acceptance: [CI run 52133813731](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52133813731), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 67 tests and 5141 assertions passed; Composer, Compose network policy, isolated document worker runtime and Nginx syntax passed. Interactive browser and full commerce deployment acceptance remain pending.
 
 ## Repository map
 

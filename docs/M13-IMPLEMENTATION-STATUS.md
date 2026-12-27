@@ -1,6 +1,6 @@
 # M13 — Resource limits and concurrency testing
 
-Status: implementation submitted; acceptance pending CI.
+Status: **development acceptance passed**. M14 awaits approval.
 
 Credit: Maloy Roy Orko – Web Security Insights.
 
@@ -30,16 +30,20 @@ Tests use disposable MySQL, loopback HTTP and at most two child processes for ea
 
 | Task | Scope | Status |
 |---|---|---|
-| M13.1 | Rate policy and finite inventory | Implemented |
-| M13.2 | Persistent atomic rate limiting | Implemented |
-| M13.3 | Retry-After and API contract | Implemented |
-| M13.4 | Request, response and timeout quotas | Implemented |
-| M13.5 | Session quota and lock ordering | Implemented |
-| M13.6 | Inventory/cart transaction consistency | Existing regressions retained |
-| M13.7 | Concurrent settlement and coupon consistency | Regression added |
-| M13.8 | Docker and Nginx resource settings | Submitted |
-| M13.9 | Bounded concurrency and performance regression | Submitted |
-| M13.10 | Full regression and CI | Pending |
+| M13.1 | Rate policy and finite inventory | Passed |
+| M13.2 | Persistent atomic rate limiting | Passed |
+| M13.3 | Retry-After and API contract | Passed |
+| M13.4 | Request, response and timeout quotas | Implemented; configuration and existing boundary tests passed |
+| M13.5 | Session quota and lock ordering | Passed |
+| M13.6 | Inventory/cart transaction consistency | Existing regression passed |
+| M13.7 | Concurrent settlement and coupon consistency | Passed |
+| M13.8 | Docker and Nginx resource settings | Configuration passed |
+| M13.9 | Bounded concurrency and performance regression | Passed |
+| M13.10 | Full regression and CI | 67 tests, 5141 assertions passed |
+
+## Verified acceptance evidence
+
+[GitHub Actions run 52133813731](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52133813731) on commit `38c9166f689473e72d8bcab145acf3643c61b53d`: success. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **67 tests, 5141 assertions passed** in 29.195 seconds. Composer, normalized Compose network policy, isolated document worker runtime and Nginx syntax passed. Initial run 52133559134 had one legacy assertion expecting the old 513 KiB Nginx cap; the correction requires 512 KiB and verifies the additional edge controls.
 
 ## Limitations
 
