@@ -19,9 +19,16 @@ final class CheckoutService
         $this->pdo->prepare($sql)->execute($args);
     }
     private function transaction(callable $fn):mixed {
-        $this->pdo->beginTransaction();
-        try{$value=$fn();$this->pdo->commit();return $value;}
-        catch(\Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}
+        for($attempt=0;;$attempt++){
+            $this->pdo->beginTransaction();
+            try{$value=$fn();$this->pdo->commit();return $value;}
+            catch(\Throwable $e){
+                if($this->pdo->inTransaction())$this->pdo->rollBack();
+                // All effects are database-local and rolled back before a bounded retry.
+                if($attempt>=2||!($e instanceof \PDOException)||!in_array((int)($e->errorInfo[1]??0),[1213,1205],true))throw $e;
+                usleep(random_int(10000,50000)*($attempt+1));
+            }
+        }
     }
     private function lockUser(int $user,bool $active=true):void {
         $row=$this->one('SELECT id,status,email_verified_at FROM users WHERE id=:id FOR UPDATE',['id'=>$user]);
@@ -38,9 +45,9 @@ final class CheckoutService
         self::key($key);
         return $this->transaction(function()use($user,$address,$key){
             $this->lockUser($user);
-            $repeat=$this->one('SELECT public_id FROM orders WHERE user_id=:user AND request_key=:key FOR UPDATE',['user'=>$user,'key'=>$key]);
+            $repeat=$this->one('SELECT public_id FROM orders WHERE user_id=:user AND request_key=:key',['user'=>$user,'key'=>$key]);
             if($repeat)return $this->detail($user,$repeat['public_id']);
-            if($this->one("SELECT id FROM orders WHERE user_id=:user AND status='pending' LIMIT 1 FOR UPDATE",['user'=>$user]))
+            if($this->one("SELECT id FROM orders WHERE user_id=:user AND status='pending' LIMIT 1",['user'=>$user]))
                 throw new \InvalidArgumentException('Resolve the existing pending order first.');
             $shipping=$this->one('SELECT recipient_name,phone,address_line_1,address_line_2,city,region,postal_code,country_code FROM user_addresses WHERE id=:id AND user_id=:user FOR UPDATE',['id'=>$address,'user'=>$user]);
             if(!$shipping)throw new \InvalidArgumentException('Shipping address unavailable.');
