@@ -18,8 +18,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M05 | Checkout and payments | Development acceptance passed |
 | M06 | Seller/admin | Development acceptance passed |
 | M07 | REST API | Development acceptance passed |
-| M08 | OAuth/OIDC | Implementation submitted; CI pending |
-| M09 | Document and internal services | Planned |
+| M08 | OAuth/OIDC | Development acceptance passed |
+| M09 | Document and internal services | Awaiting approval |
 | M10 | Web security testing | Planned |
 | M11 | API security testing | Planned |
 | M12 | SSRF security assessment | Planned |
@@ -138,16 +138,16 @@ See [M08 implementation and local setup](docs/M08-IMPLEMENTATION-STATUS.md).
 
 | Task | Scope | Status |
 |---|---|---|
-| M08.1 | Provider configuration and migration | CI pending |
-| M08.2 | Registered local client | CI pending |
-| M08.3 | Authorization code flow and S256 PKCE | CI pending |
-| M08.4 | Consent and scope management | CI pending |
-| M08.5 | Code exchange and scoped access token | CI pending |
-| M08.6 | RSA ID token and JWKS | CI pending |
-| M08.7 | Discovery and UserInfo | CI pending |
-| M08.8 | Local browser demo and claim verification | CI pending |
-| M08.9 | Grant revocation and audit | CI pending |
-| M08.10 | Integration and regression testing | CI pending |
+| M08.1 | Provider configuration and migration | Passed |
+| M08.2 | Registered local client | Passed |
+| M08.3 | Authorization code flow and S256 PKCE | Passed |
+| M08.4 | Consent and scope management | Passed |
+| M08.5 | Code exchange and scoped access token | Passed |
+| M08.6 | RSA ID token and JWKS | Passed |
+| M08.7 | Discovery and UserInfo | Passed |
+| M08.8 | Local browser demo and claim verification | Implemented; JS syntax and HTTP tests passed; interactive review pending |
+| M08.9 | Grant revocation and audit | Passed |
+| M08.10 | Integration and regression testing | 49 tests, 4081 assertions passed |
 
 ## Technology baseline
 
@@ -347,7 +347,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52124145034](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52124145034), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 45 tests and 547 assertions passed. Interactive browser and Docker/Nginx deployment acceptance remain pending.
+Latest development acceptance: [CI run 52128241212](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52128241212), PHP 8.4.29, MySQL 8.4 service, PHPUnit 11.5.58. All 49 tests and 4081 assertions passed. Interactive browser and Docker/Nginx deployment acceptance remain pending.
 
 ## Repository map
 
