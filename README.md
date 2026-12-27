@@ -25,8 +25,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M12 | SSRF security assessment | Development acceptance passed |
 | M13 | Resource limits and concurrency testing | Development acceptance passed |
 | M14 | Combined security scenarios | Development acceptance passed |
-| M15 | Security regression | Implementation submitted; acceptance pending |
-| M16 | Patched application | Planned |
+| M15 | Security regression | Development acceptance passed |
+| M16 | Patched application | Awaiting approval |
 | M17 | Documentation and lab UX | Planned |
 | M18 | Docker, Linux/Windows installers and release | Planned |
 
@@ -258,7 +258,25 @@ See [M14 combined scenarios and acceptance](docs/M14-IMPLEMENTATION-STATUS.md). 
 
 [GitHub Actions run 52135117675](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135117675) on commit `6e8beea27637fd2e0e9ee547f0d45a214db862d9`: success. PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58; **69 tests, 5320 assertions passed** in 38.630 seconds. Composer, normalized Compose network policy, isolated worker runtime (including IPv4 default-route absence and authenticated render), and Nginx syntax passed. Initial run [52134869399](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52134869399) found the missing private signing-key fixture directory; the corrective commit initialized it with mode 0700 before creating the ephemeral key.
 
-M15 implementation submitted; acceptance pending. See [M15 security regression](docs/M15-IMPLEMENTATION-STATUS.md).
+## M15 task status
+See [M15 security regression and acceptance](docs/M15-IMPLEMENTATION-STATUS.md).
+
+| Task | Regression evidence | Acceptance |
+|---|---|---|
+| M15.1 | Consolidated route inventory, contracts and full-suite gating | Passed |
+| M15.2 | Web response headers and deployed Nginx entry point | Passed |
+| M15.3 | API schemas, versions, authentication and method contracts | Passed |
+| M15.4 | Identity, session invalidation and role/ownership boundaries | Passed |
+| M15.5 | OIDC consent, PKCE, revocation and production disablement | Passed |
+| M15.6 | Commerce reservation, settlement, idempotency and production payment gate | Passed |
+| M15.7 | Private document integrity and authenticated worker isolation | Passed |
+| M15.8 | Migration ledger replay and legacy audit row preservation | Passed |
+| M15.9 | Audit atomicity, request correlation, secret-free logging and configuration defaults | Passed |
+| M15.10 | Fresh Compose deployment, full PHP/MySQL regression and CI evidence | Passed |
+
+[GitHub Actions run 52135960089](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135960089) on commit `1543526c852c14f55ced1d7fe3e7d6aa1cc142f0`: success on first run. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **76 tests, 5366 assertions passed** in 36.336 seconds. Composer validation, normalized Compose policy, isolated document worker runtime and Nginx syntax passed. A new isolated Compose deployment of Nginx/PHP/MySQL passed fresh migrations and a no-op second migration run, then readiness, Web security headers, API version and access contracts, production OIDC disablement and private storage edge checks. No production service was contacted.
+
+M16 requires approval.
 
 ## Technology baseline
 
@@ -462,7 +480,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52135117675](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135117675), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 69 tests and 5320 assertions passed; Composer, Compose network policy, isolated document worker runtime and Nginx syntax passed. Interactive browser and full commerce deployment acceptance remain pending.
+Latest development acceptance: [CI run 52135960089](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135960089), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 76 tests and 5366 assertions passed; Composer, Compose network policy, isolated document worker runtime, Nginx syntax and fresh deployed Web/API regression passed. Interactive browser, host/IPv6 and full commerce deployment acceptance remain pending.
 
 ## Repository map
 
