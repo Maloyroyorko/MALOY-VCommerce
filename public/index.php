@@ -144,4 +144,15 @@ foreach ([
         return $mw->handle($r,'checkout.own',static fn(Request $req,int $id):Response=>$controller->handle($req,$id,$action));
     });
 }
+foreach ([
+ ['GET','seller','store'],['PUT','seller','store'],['GET','seller','dashboard'],['GET','seller','inventory'],['GET','seller','order-lines'],['GET','seller','shipping'],['POST','seller','fulfilment'],
+ ['GET','admin','dashboard'],['GET','admin','inventory'],['GET','admin','order-lines'],['GET','admin','shipping'],['POST','admin','fulfilment'],['GET','admin','users'],['POST','admin','users/action'],['GET','admin','stores'],['POST','admin','inventory/adjust'],['POST','admin','products/archive'],['GET','admin','audit'],['GET','admin','orders']
+] as [$method,$scope,$path]){
+ $router->add($method,'/api/v1/'.$scope.'/'.$path,static function(Request $r)use($database,$scope,$path):Response{
+  $pdo=$database->connection();$admin=$scope==='admin';
+  $mw=new \MaloyVCommerce\Core\Http\PermissionMiddleware(new SessionService($pdo),new \MaloyVCommerce\Services\Auth\PermissionService($pdo));
+  $controller=new \MaloyVCommerce\Controllers\ManagementController(new \MaloyVCommerce\Services\Management\ManagementService($pdo));
+  return $mw->handle($r,$admin?'admin.manage':'seller.manage',static fn(Request $req,int $id):Response=>$controller->handle($req,$id,$admin,$path));
+ });
+}
 (new Application($router, $config, $logger, $database))->run(Request::fromGlobals());

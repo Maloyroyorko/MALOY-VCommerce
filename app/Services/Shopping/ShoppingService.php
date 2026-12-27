@@ -184,8 +184,16 @@ final class ShoppingService
         return ['code'=>$c['code'],'eligible'=>$eligible,'discount_minor'=>$discount];
     }
 
-    public function saveCoupon(array $data): void
+    public function saveCoupon(array $data,?int $actor=null): void
     {
+        if($actor!==null){
+            $this->pdo->beginTransaction();
+            try{
+                $this->saveCoupon($data);
+                $this->pdo->prepare("INSERT INTO audit_logs(actor_user_id,action,object_type,object_id) VALUES(:actor,'admin.coupon_saved','coupon',:code)")->execute(['actor'=>$actor,'code'=>self::code($data['code']??null)]);
+                $this->pdo->commit();return;
+            }catch(\Throwable $e){$this->rollback();throw $e;}
+        }
         $code=self::code($data['code']??null);$kind=$data['kind']??null;
         $amount=$data['amount_minor']??null;$minimum=$data['minimum_minor']??0;$maximum=$data['maximum_discount_minor']??null;
         if(!in_array($kind,['fixed','percent'],true)||!is_int($amount)||$amount<1||$amount>($kind==='percent'?10000:1000000000000)

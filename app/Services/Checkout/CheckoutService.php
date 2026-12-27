@@ -140,7 +140,7 @@ final class CheckoutService
         if(!$this->pdo->inTransaction())return $this->transaction(fn()=>$this->detail($user,$reference));
         $row=$this->one('SELECT id,public_id,status,currency,subtotal_minor,discount_minor,total_minor,shipping_address,coupon_code,created_at,expires_at,paid_at FROM orders WHERE public_id=:ref AND user_id=:user',['ref'=>$reference,'user'=>$user]);
         if(!$row)return null;
-        $items=$this->all('SELECT variant_id,title,variant_label,quantity,unit_minor FROM order_items WHERE order_id=:id ORDER BY id',['id'=>$row['id']]);
+        $items=$this->all('SELECT oi.variant_id,oi.title,oi.variant_label,oi.quantity,oi.unit_minor,COALESCE(f.status,'unfulfilled') AS fulfilment_status FROM order_items oi LEFT JOIN order_item_fulfilment f ON f.order_item_id=oi.id WHERE oi.order_id=:id ORDER BY oi.id',['id'=>$row['id']]);
         $payment=$this->one('SELECT reference,provider,amount_minor,currency,created_at FROM order_payments WHERE order_id=:id',['id'=>$row['id']]);
         unset($row['id']);$row['shipping_address']=json_decode($row['shipping_address'],true,8,JSON_THROW_ON_ERROR);
         foreach(['subtotal_minor','discount_minor','total_minor'] as $field)$row[$field]=(string)$row[$field];

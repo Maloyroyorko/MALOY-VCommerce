@@ -37,7 +37,7 @@ final class CatalogueHttpTest extends TestCase
         try{
             $ready=false;for($i=0;$i<50;$i++){$probe=@stream_socket_client('tcp://'.$host,$errno,$errstr,0.1);if(is_resource($probe)){fclose($probe);$ready=true;break;}usleep(100000);}
             self::assertTrue($ready);
-            foreach(['/checkout.html','/assets/js/checkout.js','/cart.html','/assets/js/shopping.js','/assets/css/shopping.css','/catalogue.html','/product.html','/seller.html','/assets/js/catalogue.js','/assets/js/seller.js','/assets/css/catalogue.css'] as $path)self::assertSame(200,$call('GET',$path)[0]);
+            foreach(['/management.html','/assets/js/management.js','/assets/css/management.css','/checkout.html','/assets/js/checkout.js','/cart.html','/assets/js/shopping.js','/assets/css/shopping.css','/catalogue.html','/product.html','/seller.html','/assets/js/catalogue.js','/assets/js/seller.js','/assets/css/catalogue.css'] as $path)self::assertSame(200,$call('GET',$path)[0]);
             self::assertSame(200,$call('GET','/api/v1/catalogue/taxonomy')[0]);
             self::assertSame(401,$call('GET','/api/v1/seller/products')[0]);
             [$status,$login]=$call('POST','/api/v1/auth/login',['email'=>$email,'password'=>$pass]);self::assertSame(200,$status);$token=$login['access_token'];
@@ -79,6 +79,16 @@ final class CatalogueHttpTest extends TestCase
             self::assertSame(409,$call('POST','/api/v1/orders/cancel',['ref'=>$ref],$token)[0]);
             self::assertSame(8,(int)$call('GET','/api/v1/catalogue/product?id='.$id)[1]['available']);
             self::assertSame(200,$call('POST','/api/v1/cart/items',['variant_id'=>$variant['id'],'quantity'=>1],$token)[0]);
+            self::assertSame(401,$call('GET','/api/v1/seller/dashboard')[0]);
+            self::assertSame(403,$call('GET','/api/v1/admin/dashboard',null,$token)[0]);
+            self::assertSame(200,$call('PUT','/api/v1/seller/store',['name'=>'HTTP store','slug'=>'http-store-'.$suffix,'description'=>'Fixture'],$token)[0]);
+            self::assertSame('HTTP store',$call('GET','/api/v1/seller/store',null,$token)[1]['store']['name']);
+            self::assertSame(1,(int)$call('GET','/api/v1/seller/dashboard',null,$token)[1]['paid_orders']);
+            [$status,$lines]=$call('GET','/api/v1/seller/order-lines',null,$token);self::assertSame(200,$status);self::assertCount(1,$lines['items']);
+            $line=(int)$lines['items'][0]['line_id'];
+            self::assertSame(200,$call('POST','/api/v1/seller/fulfilment',['line_id'=>$line,'status'=>'processing'],$token)[0]);
+            self::assertSame('processing',$call('GET','/api/v1/orders/detail?ref='.$ref,null,$token)[1]['items'][0]['fulfilment_status']);
+            self::assertSame(200,$call('GET','/api/v1/seller/shipping?line='.$line,null,$token)[0]);
             $png=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX1sAAAAASUVORK5CYII=',true);
             [$status,$image]=$call('POST','/api/v1/seller/image?product_id='.$id,$png,$token,'image/png');self::assertSame(201,$status);
             [$status,,$imageBody]=$call('GET','/api/v1/catalogue/image?id='.$image['id']);self::assertSame(200,$status);self::assertSame($png,$imageBody);

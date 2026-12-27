@@ -1,0 +1,6 @@
+<?php
+declare(strict_types=1);
+return static function (\PDO $pdo):void{
+ $pdo->exec("CREATE TABLE IF NOT EXISTS seller_stores(seller_id BIGINT UNSIGNED PRIMARY KEY,name VARCHAR(120) NOT NULL,slug VARCHAR(120) NOT NULL UNIQUE,description VARCHAR(1000) NOT NULL,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,FOREIGN KEY(seller_id) REFERENCES sellers(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+ $pdo->exec("CREATE TABLE IF NOT EXISTS order_item_fulfilment(order_item_id BIGINT UNSIGNED PRIMARY KEY,status ENUM('processing','shipped','delivered') NOT NULL,updated_by BIGINT UNSIGNED NULL,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,FOREIGN KEY(order_item_id) REFERENCES order_items(id) ON DELETE CASCADE,FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+};

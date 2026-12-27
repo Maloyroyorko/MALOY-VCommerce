@@ -36,8 +36,8 @@ final class CatalogueController
             $d=ApiInput::json($r);if($d instanceof Response)return $d;
             if(in_array($action,['category.save','brand.save','product.save','variant.save'],true)){
                 $id=match($action){
-                    'category.save'=>$this->catalogue->saveTaxonomy('category',$d),
-                    'brand.save'=>$this->catalogue->saveTaxonomy('brand',$d),
+                    'category.save'=>$this->catalogue->saveTaxonomy('category',$d,$owner),
+                    'brand.save'=>$this->catalogue->saveTaxonomy('brand',$d,$owner),
                     'product.save'=>$this->catalogue->saveProduct($owner,$d),
                     'variant.save'=>$this->catalogue->saveVariant($owner,$d)
                 };

@@ -16,7 +16,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M03 | Product catalogue | Development acceptance passed |
 | M04 | Cart and wishlist | Development acceptance passed |
 | M05 | Checkout and payments | Development acceptance passed |
-| M06 | Seller/admin | Awaiting approval |
+| M06 | Seller/admin | Implemented; CI pending |
 | M07 | REST API | Planned |
 | M08 | OAuth/OIDC | Planned |
 | M09 | Document and internal services | Planned |
@@ -94,6 +94,10 @@ See [M05 implementation and acceptance](docs/M05-IMPLEMENTATION-STATUS.md).
 | M05.8 | History and test invoices | API passed; interactive browser review pending |
 | M05.9 | Cancellation and consistency | Passed |
 | M05.10 | Integration and regression | 42 tests, 479 assertions passed |
+
+## M06 task status
+
+See [M06 implementation and acceptance](docs/M06-IMPLEMENTATION-STATUS.md).
 
 ## Technology baseline
 
@@ -264,6 +268,21 @@ Without a running expiry job, untouched expired reservations remain held. The op
 | GET | /api/v1/orders/invoice?ref=REFERENCE | Own paid test receipt |
 
 Orders have a 15-minute reservation and server-authoritative BDT amounts (minor-unit strings). The cart is consumed when an order is created. Cancelled/expired orders release stock but do not recreate the cart; paid orders cannot be cancelled. Payment and checkout retries are idempotent. Price changes must be confirmed by updating the cart item first.
+
+## Seller and administrator panels (M06)
+
+Run migrations and role seeding. Open `/management.html` for seller, `/management.html?mode=admin` for administrator, and `/seller.html` for catalogue and taxonomy editing. Existing local operator role grants remain supported. Seller management permissions are separate from administrator permissions; paid fulfilment is scoped per seller and line.
+
+| Scope | Method | API path suffix (under /api/v1) |
+|---|---|---|
+| Seller | GET, PUT | /seller/store |
+| Seller | GET | /seller/dashboard, /seller/inventory, /seller/order-lines |
+| Seller | GET, POST | /seller/shipping (GET line), /seller/fulfilment (POST line_id,status) |
+| Admin | GET | /admin/dashboard, /admin/users, /admin/stores, /admin/inventory, /admin/orders, /admin/order-lines, /admin/audit |
+| Admin | GET, POST | /admin/shipping (GET line), /admin/fulfilment (POST line_id,status) |
+| Admin | POST | /admin/users/action (user_id,action), /admin/inventory/adjust (variant_id,quantity), /admin/products/archive (product_id) |
+
+Admin account actions: approve_seller, revoke_seller, revoke_sessions. No administrator grants or account deletion through the web API. Role changes revoke existing sessions. Seller revocation archives active listings. Monetary analytics are minor BDT units; gross seller totals are before discounts, not payouts. No carrier/refund integration.
 
 ## Tests
 

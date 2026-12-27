@@ -24,8 +24,16 @@ final class CatalogueService
             'brands'=>$this->pdo->query('SELECT id,name,slug,active FROM brands'.$where.' ORDER BY name')->fetchAll(PDO::FETCH_ASSOC)];
     }
 
-    public function saveTaxonomy(string $kind, array $data): ?int
+    public function saveTaxonomy(string $kind, array $data,?int $actor=null): ?int
     {
+        if($actor!==null){
+            $this->pdo->beginTransaction();
+            try{
+                $id=$this->saveTaxonomy($kind,$data);
+                if($id!==null)$this->pdo->prepare('INSERT INTO audit_logs(actor_user_id,action,object_type,object_id) VALUES(:actor,:action,:type,:id)')->execute(['actor'=>$actor,'action'=>'admin.taxonomy_saved','type'=>$kind,'id'=>(string)$id]);
+                $this->pdo->commit();return $id;
+            }catch(\Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}
+        }
         $table = match($kind) { 'category'=>'categories', 'brand'=>'brands', default=>throw new \InvalidArgumentException('Invalid taxonomy.') };
         $name = self::text($data,'name',120);
         $slug = self::slug($data['slug'] ?? null);
@@ -111,6 +119,7 @@ final class CatalogueService
         if (!in_array($values['status'],['draft','active','archived'],true)) throw new \InvalidArgumentException('Invalid status.');
         $this->pdo->beginTransaction();
         try {
+            if(!$this->lockSeller($owner)){$this->pdo->rollBack();return null;}
             if (isset($data['id'])) {
                 $id=self::id($data['id']);
                 if (!$this->lockOwned($owner,$id)) {$this->pdo->rollBack();return null;}
@@ -219,8 +228,13 @@ final class CatalogueService
         }catch(\Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}
     }
 
+    private function lockSeller(int $owner):bool{
+        $q=$this->pdo->prepare('SELECT id FROM users WHERE id=:id FOR UPDATE');$q->execute(['id'=>$owner]);
+        return $q->fetchColumn()!==false&&(new \MaloyVCommerce\Services\Auth\PermissionService($this->pdo))->allows($owner,'catalogue.manage.own');
+    }
     private function lockOwned(int $owner,int $id): bool
     {
+        if(!$this->lockSeller($owner))return false;
         $q=$this->pdo->prepare('SELECT p.id FROM products p JOIN sellers s ON s.id=p.seller_id WHERE p.id=:id AND s.user_id=:owner FOR UPDATE');
         $q->execute(['id'=>$id,'owner'=>$owner]);return $q->fetchColumn()!==false;
     }

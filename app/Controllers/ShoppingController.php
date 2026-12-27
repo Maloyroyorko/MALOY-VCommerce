@@ -17,7 +17,7 @@ final class ShoppingController
             if($action==='coupons.read')return Response::json($this->shopping->coupons());
             if($action==='coupon.clear'){$this->shopping->clearCoupon($user);return Response::json($this->shopping->cart($user));}
             $d=ApiInput::json($r);if($d instanceof Response)return $d;
-            if($action==='coupons.save'){$this->shopping->saveCoupon($d);return new Response('',204,['Cache-Control'=>'no-store']);}
+            if($action==='coupons.save'){$this->shopping->saveCoupon($d,$user);return new Response('',204,['Cache-Control'=>'no-store']);}
             if($action==='coupon.apply'){
                 if(!is_string($d['code']??null))throw new \InvalidArgumentException('Coupon code required.');
                 return $this->shopping->applyCoupon($user,$d['code'])?Response::json($this->shopping->cart($user)):Response::json(['error'=>'Coupon not eligible.'],422);
