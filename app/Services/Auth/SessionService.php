@@ -8,6 +8,7 @@ use PDO;
 final class SessionService
 {
     public const LIFETIME_SECONDS = 28800;
+    public const MAX_ACTIVE_SESSIONS = 10;
 
     // Non-account hash used to avoid a substantially faster unknown-email path.
     private const DUMMY_HASH = '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
@@ -41,6 +42,13 @@ final class SessionService
                 $rotate->execute(['digest' => hash('sha256', $previousToken), 'user' => $userId]);
             }
 
+            // The account row is locked; preserve at most nine recent active sessions.
+            $keep=$this->pdo->prepare('SELECT id FROM user_sessions WHERE user_id=? AND revoked_at IS NULL AND expires_at>CURRENT_TIMESTAMP ORDER BY created_at DESC,id DESC LIMIT 9 FOR UPDATE');
+            $keep->execute([$userId]);$ids=$keep->fetchAll(PDO::FETCH_COLUMN);
+            if(count($ids)===self::MAX_ACTIVE_SESSIONS-1){
+                $placeholders=implode(',',array_fill(0,count($ids),'?'));
+                $this->pdo->prepare('UPDATE user_sessions SET revoked_at=CURRENT_TIMESTAMP WHERE user_id=? AND revoked_at IS NULL AND expires_at>CURRENT_TIMESTAMP AND id NOT IN ('.$placeholders.')')->execute([$userId,...$ids]);
+            }
             $token = bin2hex(random_bytes(32));
             $insert = $this->pdo->prepare('INSERT INTO user_sessions (user_id, session_token_hash, expires_at)
                 VALUES (:user, :digest, CURRENT_TIMESTAMP + INTERVAL 8 HOUR)');
@@ -61,49 +69,38 @@ final class SessionService
         if (!self::validToken($token)) {
             return null;
         }
-        $query = $this->pdo->prepare("SELECT s.user_id FROM user_sessions s
-            JOIN users u ON u.id = s.user_id
-            WHERE s.session_token_hash = :digest AND s.revoked_at IS NULL
-            AND s.expires_at > CURRENT_TIMESTAMP AND u.status = 'active'
-            AND u.email_verified_at IS NOT NULL");
-        $query->execute(['digest' => hash('sha256', $token)]);
-        $id = $query->fetchColumn();
-        if ($id === false) {
-            return null;
-        }
-        $touch = $this->pdo->prepare('UPDATE user_sessions SET last_activity_at = CURRENT_TIMESTAMP
-            WHERE session_token_hash = :digest AND revoked_at IS NULL');
-        $touch->execute(['digest' => hash('sha256', $token)]);
-        return (int) $id;
+        return $this->withSession($token,false);
     }
 
     public function logout(string $token): bool
     {
-        if (!self::validToken($token)) {
-            return false;
-        }
+        if(!self::validToken($token))return false;
+        return $this->withSession($token,true)!==null;
+    }
+
+    /** Serialize session validation, touch and revocation in account-then-session order. */
+    private function withSession(string $token,bool $revoke):?int
+    {
+        $digest=hash('sha256',$token);
         $this->pdo->beginTransaction();
-        try {
-            $query = $this->pdo->prepare('SELECT user_id FROM user_sessions
-                WHERE session_token_hash = :digest AND revoked_at IS NULL
-                AND expires_at > CURRENT_TIMESTAMP FOR UPDATE');
-            $query->execute(['digest' => hash('sha256', $token)]);
-            $id = $query->fetchColumn();
-            if ($id === false) {
-                $this->pdo->rollBack();
-                return false;
+        try{
+            $q=$this->pdo->prepare('SELECT user_id FROM user_sessions WHERE session_token_hash=?');
+            $q->execute([$digest]);$id=$q->fetchColumn();
+            if($id===false){$this->pdo->rollBack();return null;}
+            $q=$this->pdo->prepare("SELECT id FROM users WHERE id=? AND status='active' AND email_verified_at IS NOT NULL FOR UPDATE");
+            $q->execute([$id]);if($q->fetchColumn()===false){$this->pdo->rollBack();return null;}
+            $q=$this->pdo->prepare('SELECT id FROM user_sessions WHERE session_token_hash=? AND user_id=? AND revoked_at IS NULL AND expires_at>CURRENT_TIMESTAMP FOR UPDATE');
+            $q->execute([$digest,$id]);$session=$q->fetchColumn();
+            if($session===false){$this->pdo->rollBack();return null;}
+            if($revoke){
+                $this->pdo->prepare('UPDATE user_sessions SET revoked_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$session]);
+                $this->audit((int)$id,'session.logout');
+            }else{
+                $this->pdo->prepare('UPDATE user_sessions SET last_activity_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$session]);
             }
-            $revoke = $this->pdo->prepare('UPDATE user_sessions SET revoked_at = CURRENT_TIMESTAMP
-                WHERE session_token_hash = :digest');
-            $revoke->execute(['digest' => hash('sha256', $token)]);
-            $this->audit((int) $id, 'session.logout');
-            $this->pdo->commit();
-            return true;
-        } catch (\Throwable $error) {
-            if ($this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
-            }
-            throw $error;
+            $this->pdo->commit();return (int)$id;
+        }catch(\Throwable $e){
+            if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;
         }
     }
 

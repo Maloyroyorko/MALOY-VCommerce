@@ -152,6 +152,17 @@ final class IdentityHttpTest extends TestCase
             self::assertSame(200,$status);
             $pdo->prepare('UPDATE user_sessions SET expires_at=CURRENT_TIMESTAMP-INTERVAL 1 SECOND WHERE session_token_hash=?')->execute([hash('sha256',$expiring['access_token'])]);
             self::assertSame(401,$call('GET','/api/v1/auth/session',null,$expiring['access_token'])[0]);
+            // Seed only disposable active sessions; a real login must retain at most ten.
+            $oldest=bin2hex(random_bytes(32));
+            $insert=$pdo->prepare('INSERT INTO user_sessions(user_id,session_token_hash,expires_at) VALUES(?,?,CURRENT_TIMESTAMP+INTERVAL 8 HOUR)');
+            $insert->execute([$row['id'],hash('sha256',$oldest)]);
+            for($i=1;$i<10;$i++)$insert->execute([$row['id'],hash('sha256',bin2hex(random_bytes(32)))]);
+            [$status,$quotaLogin]=$call('POST','/api/v1/auth/login',['email'=>$email,'password'=>'http-final-test-password']);
+            self::assertSame(200,$status);
+            $q=$pdo->prepare('SELECT COUNT(*) FROM user_sessions WHERE user_id=? AND revoked_at IS NULL AND expires_at>CURRENT_TIMESTAMP');$q->execute([$row['id']]);
+            self::assertSame(10,(int)$q->fetchColumn());
+            self::assertSame(401,$call('GET','/api/v1/auth/session',null,$oldest)[0]);
+            self::assertSame(200,$call('GET','/api/v1/auth/session',null,$quotaLogin['access_token'])[0]);
         } finally {
             proc_terminate($proc);
             proc_close($proc);

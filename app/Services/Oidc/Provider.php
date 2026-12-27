@@ -39,7 +39,10 @@ final class Provider {
  private function exec(string $sql,array $params):void{$q=$this->pdo->prepare($sql);$q->execute($params);}
  private function activeSession(string $token):array|false{
   if(!preg_match('/\A[0-9a-f]{64}\z/',$token))return false;
-  return $this->one("SELECT s.user_id,s.session_token_hash FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.session_token_hash=? AND s.revoked_at IS NULL AND s.expires_at>CURRENT_TIMESTAMP AND u.status='active' AND u.email_verified_at IS NOT NULL FOR UPDATE",[hash('sha256',$token)]);
+  $digest=hash('sha256',$token);
+  $owner=$this->one('SELECT user_id FROM user_sessions WHERE session_token_hash=?',[$digest]);
+  if(!$owner||!$this->one("SELECT id FROM users WHERE id=? AND status='active' AND email_verified_at IS NOT NULL FOR UPDATE",[$owner['user_id']]))return false;
+  return $this->one('SELECT user_id,session_token_hash FROM user_sessions WHERE session_token_hash=? AND user_id=? AND revoked_at IS NULL AND expires_at>CURRENT_TIMESTAMP FOR UPDATE',[$digest,$owner['user_id']]);
  }
  public function decide(array $input,string $sessionToken,bool $approved):?string{
   $p=$this->validateAuthorization($input);

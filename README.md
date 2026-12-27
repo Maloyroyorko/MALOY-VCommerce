@@ -23,7 +23,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M10 | Web security testing | Development acceptance passed |
 | M11 | API security testing | Development acceptance passed |
 | M12 | SSRF security assessment | Development acceptance passed |
-| M13 | Resource limits and concurrency testing | Awaiting approval |
+| M13 | Resource limits and concurrency testing | Implementation submitted; CI pending |
 | M14 | Combined security scenarios | Planned |
 | M15 | Security regression | Planned |
 | M16 | Patched application | Planned |
@@ -223,6 +223,10 @@ See [M12 internal service boundary and acceptance](docs/M12-IMPLEMENTATION-STATU
 
 M13 requires approval.
 
+## M13 task status
+
+See [M13 rate limiting, resource controls and concurrency evidence](docs/M13-IMPLEMENTATION-STATUS.md). Run database migrations before serving requests. CI verification pending; M14 remains gated.
+
 ## Technology baseline
 
 - PHP 8.4
@@ -292,7 +296,7 @@ Passwords must be 12–72 bytes. New accounts are pending until email verificati
 - `GET /api/v1/auth/session` — returns the authenticated user ID.
 - `POST /api/v1/auth/logout` — revokes the presented token and returns HTTP 204.
 
-Send the session token only in the Authorization header as a Bearer token. Tokens expire after eight hours, are stored only as SHA-256 digests, and are replaced on login; a supplied previous token for the same account is revoked. Responses are not cacheable. Use TLS outside loopback development. The account centre at /account.html uses in-memory bearer tokens. Email verification is required before login. Additional login throttling remains future work.
+Send the session token only in the Authorization header as a Bearer token. Tokens expire after eight hours, are stored only as SHA-256 digests, and are replaced on login; a supplied previous token for the same account is revoked. Responses are not cacheable. Use TLS outside loopback development. The account centre at /account.html uses in-memory bearer tokens. Email verification is required before login. M13 adds bounded peer-based authentication request admission and a ten-active-session quota; per-account authentication throttling remains future work.
 
 ## Password management API (M02.4)
 

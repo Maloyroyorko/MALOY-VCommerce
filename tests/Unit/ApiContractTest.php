@@ -19,7 +19,7 @@ final class ApiContractTest extends TestCase {
   foreach($spec['paths'] as $path=>$methods)foreach($methods as $method=>$op){
    $documented[]=strtoupper($method).' '.$path;
    self::assertArrayNotHasKey($op['operationId'],$ids);$ids[$op['operationId']]=true;
-   self::assertArrayHasKey('security',$op);self::assertNotEmpty($op['responses']);
+   self::assertArrayHasKey('security',$op);self::assertNotEmpty($op['responses']);self::assertSame('#/components/responses/E429',$op['responses']['429']['$ref']);
    if(str_starts_with($path,'/api/v1/admin/')||str_starts_with($path,'/api/v1/seller/'))self::assertSame([['bearerAuth'=>[]]],$op['security']);
   }
   sort($documented,SORT_STRING);self::assertSame($actual,$documented);

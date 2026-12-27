@@ -150,6 +150,29 @@ final class CheckoutTest extends TestCase
         }finally{foreach($workers as [$p,$pipes]){proc_terminate($p);fclose($pipes[1]);fclose($pipes[2]);proc_close($p);}}
     }
 
+    public function testConcurrentSettlementIsIdempotent():void{
+        [$a]=$this->account();$workers=[];
+        self::assertTrue($this->shop->changeQuantity($a,$this->variant,2,true));
+        $code='T-'.strtoupper($this->suffix).'-RACE';
+        $this->shop->saveCoupon(['code'=>$code,'kind'=>'fixed','amount_minor'=>100]);
+        self::assertTrue($this->shop->applyCoupon($a,$code));
+        $order=$this->checkout->place($a,$this->address($a),bin2hex(random_bytes(16)));$ref=$order['public_id'];
+        $start=microtime(true);
+        try{
+            for($i=0;$i<2;$i++){
+                $p=proc_open([PHP_BINARY,BASE_PATH.'/tests/fixtures/settle-worker.php',(string)$a,$ref],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,BASE_PATH);
+                self::assertIsResource($p);fclose($pipes[0]);$workers[]=[$p,$pipes];
+            }
+            $results=[];
+            while($workers){[$p,$pipes]=array_shift($workers);$results[]=trim(stream_get_contents($pipes[1]));$err=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);self::assertSame(0,proc_close($p),$err);}
+            self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/',$results[0]);self::assertSame($results[0],$results[1]);
+            self::assertLessThan(20,microtime(true)-$start);
+            self::assertSame(8,(int)$this->stock()['quantity']);self::assertSame(0,(int)$this->stock()['reserved_quantity']);
+            $q=$this->pdo->prepare('SELECT COUNT(*) FROM order_payments p JOIN orders o ON o.id=p.order_id WHERE o.public_id=?');$q->execute([$ref]);self::assertSame(1,(int)$q->fetchColumn());
+            $q=$this->pdo->prepare('SELECT COUNT(*) FROM coupon_redemptions cr JOIN orders o ON o.id=cr.order_id WHERE o.public_id=?');$q->execute([$ref]);self::assertSame(1,(int)$q->fetchColumn());
+        }finally{foreach($workers as [$p,$pipes]){proc_terminate($p);fclose($pipes[1]);fclose($pipes[2]);proc_close($p);}}
+    }
+
     public function testPrivateDocumentsAndPaidInvoiceOverHttp():void{
         [$a,$emailA]=$this->account();[$b,$emailB]=$this->account();
         $session=new SessionService($this->pdo);$tokenA=$session->login($emailA,self::PASSWORD);$tokenB=$session->login($emailB,self::PASSWORD);

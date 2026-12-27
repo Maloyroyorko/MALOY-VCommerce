@@ -104,6 +104,8 @@ final class AccountService
     {
         $this->pdo->beginTransaction();
         try {
+            $lock=$this->pdo->prepare('SELECT id FROM users WHERE id=? FOR UPDATE');$lock->execute([$user]);
+            if($lock->fetchColumn()===false){$this->pdo->rollBack();return false;}
             $q = $this->pdo->prepare('UPDATE user_sessions SET revoked_at = CURRENT_TIMESTAMP WHERE user_id = :user AND id = :id AND revoked_at IS NULL');
             $q->execute(['user' => $user, 'id' => $id]);
             $changed = $q->rowCount() === 1;
