@@ -44,7 +44,7 @@ final class WebSecurityControlsTest extends TestCase{
  }
  public function testDeploymentConfigurationGuardrails():void{
   $nginx=file_get_contents(BASE_PATH.'/nginx/default.conf');
-  foreach(['server_tokens off;','client_max_body_size 513k;','location = /index.php','fastcgi_hide_header X-Powered-By;','add_header X-Frame-Options DENY always;','frame-ancestors','internal|resources'] as $expected)self::assertStringContainsString($expected,$nginx);
+  foreach(['server_tokens off;','client_max_body_size 512k;','limit_req_status 429;','limit_conn_status 429;','fastcgi_read_timeout 30s;','location = /index.php','fastcgi_hide_header X-Powered-By;','add_header X-Frame-Options DENY always;','frame-ancestors','internal|resources'] as $expected)self::assertStringContainsString($expected,$nginx);
   $compose=file_get_contents(BASE_PATH.'/docker-compose.yml');
   self::assertStringContainsString('127.0.0.1:8080:80',$compose);
   self::assertStringContainsString("documentnet:\n    driver: bridge\n    internal: true",$compose);
