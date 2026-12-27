@@ -34,3 +34,5 @@ This is development acceptance, not a security certification. The deployed smoke
 [GitHub Actions run 52135960089](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135960089) on commit `1543526c852c14f55ced1d7fe3e7d6aa1cc142f0`: success on first run. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **76 tests, 5366 assertions passed** in 36.336 seconds. Composer validation, normalized Compose policy, isolated document worker runtime and Nginx syntax passed. A new isolated Compose deployment of Nginx/PHP/MySQL passed fresh migrations and a no-op second migration run, then readiness, Web security headers, API version and access contracts, production OIDC disablement and private storage edge checks. No production service was contacted.
 
 M15 development acceptance passed. M16 requires approval. Full interactive browser acceptance and final deployment/release gates remain pending.
+
+Roadmap update: M16 was subsequently removed at the project owner's request. M17 is the next active milestone.

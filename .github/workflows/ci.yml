@@ -57,6 +57,10 @@ jobs:
           docker run --rm --network none --add-host app:127.0.0.1
           --mount "type=bind,source=$PWD/nginx/default.conf,target=/etc/nginx/conf.d/default.conf,readonly"
           nginx:1.27-alpine nginx -t
+      - name: Validate training progress model and prepare browser fixture
+        run: |
+          node --test tests/fixtures/lab-progress.test.cjs
+          npm --prefix "$RUNNER_TEMP/m17-browser" install --no-save --no-package-lock --ignore-scripts playwright@1.55.0
       - name: Verify deployed Web and API regression on disposable Compose
         timeout-minutes: 8
         env:
@@ -69,6 +73,8 @@ jobs:
           docker compose -p m15-ci exec -T app php bin/migrate.php
           docker compose -p m15-ci exec -T app php bin/migrate.php | grep -Fx 'No pending migrations.'
           php tests/fixtures/check-deployed-regression.php
+          docker compose -p m15-ci exec -T -e APP_ENV=local app php bin/seed-catalogue.php
+          M17_CI_FIXTURE=1 NODE_PATH="$RUNNER_TEMP/m17-browser/node_modules" CHROME_BIN="$(command -v google-chrome)" node tests/fixtures/check-browser.cjs
       - name: Run PHPUnit and MySQL integration tests
         env:
           APP_ENV: testing

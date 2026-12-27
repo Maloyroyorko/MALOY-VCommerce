@@ -1,0 +1,52 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const progress=require('../../public/assets/js/lab-progress.js');
+
+if(process.env.M17_CI_FIXTURE!=='1'||process.argv.length!==2||!process.env.CHROME_BIN)throw new Error('Disposable local CI browser only.');
+const origin='http://127.0.0.1:8080';
+async function main(){
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--disable-sync']});
+ try{
+  const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+  await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(origin+'/');await page.getByRole('heading',{name:/Commerce.*Security.*One platform/s}).waitFor();
+  await page.getByRole('link',{name:'Training dashboard',exact:true}).click();
+  await page.waitForURL(origin+'/lab.html');
+  await page.waitForFunction(()=>document.getElementById('live-status').textContent==='Alive'&&document.getElementById('ready-status').textContent==='Ready');
+  assert.equal(await page.locator('#progress-count').textContent(),'0 / 8');
+  await page.locator('[data-objective="identity"] input').check();
+  await page.locator('[data-objective="commerce"] input').check();
+  assert.equal(await page.locator('#progress-count').textContent(),'2 / 8');
+  assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),progress.KEY),['identity','commerce']);
+  await page.reload();await page.locator('[data-objective="identity"] input').waitFor();
+  await page.waitForFunction(()=>document.getElementById('progress-count').textContent==='2 / 8');
+  assert.equal(await page.locator('[data-objective="commerce"] input').isChecked(),true);
+  page.once('dialog',dialog=>dialog.dismiss());await page.locator('#reset-progress').click();
+  assert.equal(await page.locator('#progress-count').textContent(),'2 / 8');
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#reset-progress').click();
+  assert.equal(await page.locator('#progress-count').textContent(),'0 / 8');
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),progress.KEY),null);
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.locator('[data-objective="catalogue"] a').click();await page.waitForURL(origin+'/catalogue.html');
+  await page.locator('#products .product').first().waitFor();
+  assert.equal(await page.locator('#products .product').count(),3);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.locator('#products .product').first().click();await page.waitForURL(/\/product\.html\?id=/);
+  await page.locator('#detail').waitFor({state:'visible'});assert.ok((await page.locator('#title').textContent()).trim().length>0);
+  await page.getByRole('link',{name:'Training',exact:true}).click();await page.waitForURL(origin+'/lab.html');
+  assert.deepEqual(errors,[]);
+  for(const path of ['/account.html','/cart.html','/checkout.html','/seller.html','/management.html','/management.html?mode=admin','/documents.html','/oidc-callback.html']){
+   const response=await page.goto(origin+path);assert.equal(response.status(),200,path);
+   await page.getByRole('link',{name:'Training',exact:true}).waitFor();
+   assert.ok(await page.locator('h1').count(),path);
+  }
+  assert.deepEqual(errors,[]);
+  console.log('M17 browser acceptance passed: local health, objective persistence, cancel/reset, mobile layout, real seeded catalogue/product, and module navigation.');
+  await context.close();
+ }finally{await browser.close();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

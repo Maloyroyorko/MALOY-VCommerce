@@ -4,7 +4,7 @@
 
 > Credit to: **Maloy Roy Orko – Web Security Insights**
 
-MALOY VCommerce is a multi-role commerce application under active development, designed around persistent customer, seller and administrator workflows, a versioned REST API, a local OAuth 2.0 / OIDC provider and isolated security research services. Future vulnerable and patched profiles must exercise real application code and persistent records, not mock endpoints or hardcoded exploit results.
+MALOY VCommerce is a multi-role commerce application under active development, designed around persistent customer, seller and administrator workflows, a versioned REST API, a local OAuth 2.0 / OIDC provider and isolated security research services. The current implementation provides real application code, persistent records and defensive security regression tests. It is not a fully exploitable vulnerable edition or a separately patched edition.
 
 ## Milestone status
 
@@ -26,8 +26,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M13 | Resource limits and concurrency testing | Development acceptance passed |
 | M14 | Combined security scenarios | Development acceptance passed |
 | M15 | Security regression | Development acceptance passed |
-| M16 | Patched application | Awaiting approval |
-| M17 | Documentation and lab UX | Planned |
+| M17 | Documentation and lab UX | Implementation submitted; acceptance pending |
 | M18 | Docker, Linux/Windows installers and release | Planned |
 
 See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and `docs/M02-ACCEPTANCE.md`.
@@ -276,7 +275,7 @@ See [M15 security regression and acceptance](docs/M15-IMPLEMENTATION-STATUS.md).
 
 [GitHub Actions run 52135960089](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135960089) on commit `1543526c852c14f55ced1d7fe3e7d6aa1cc142f0`: success on first run. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **76 tests, 5366 assertions passed** in 36.336 seconds. Composer validation, normalized Compose policy, isolated document worker runtime and Nginx syntax passed. A new isolated Compose deployment of Nginx/PHP/MySQL passed fresh migrations and a no-op second migration run, then readiness, Web security headers, API version and access contracts, production OIDC disablement and private storage edge checks. No production service was contacted.
 
-M16 requires approval.
+M16 was removed from the active roadmap by project-owner decision; milestone numbering is preserved. M17 is submitted; acceptance pending. See [M17 UI/UX and training management](docs/M17-IMPLEMENTATION-STATUS.md) and the [local training guide](docs/TRAINING-GUIDE.md).
 
 ## Technology baseline
 
