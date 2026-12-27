@@ -25,15 +25,28 @@ MALOY VCommerce brings together a real storefront, persistent commerce workflows
 
 Built with PHP 8.4, MySQL 8.4, HTML, CSS, JavaScript, Nginx, Docker Compose and PHPUnit.
 
+## Supported platforms
+
+| Platform | Installation | Validation |
+|---|---|---|
+| Kali Linux | Docker Engine + Compose v2, Bash installer | Linux CI passed on Ubuntu; Kali-specific runtime not separately tested |
+| Ubuntu / Debian | Docker Engine + Compose v2, Bash installer | Ubuntu CI passed; Debian-specific runtime not separately tested |
+| Windows 10/11 | Docker Desktop (Linux containers), PowerShell 7 | Configuration checks passed; native Docker Desktop runtime pending |
+| Native PHP / MySQL | PHP 8.4, Composer 2, MySQL 8.4 | Manual setup documented; separate runtime validation pending |
+
 ## Quick start
 
 Download or clone this repository. Docker must already be installed and running with Compose v2. Extract or clone into a private working directory and open a terminal at the project root.
 
-**Linux / Kali Linux**
+**Kali Linux / Ubuntu / Debian**
 
 ```bash
+git clone https://github.com/Maloyroyorko/MALOY-VCommerce.git
+cd MALOY-VCommerce
 bash install.sh
 ```
+
+For a previously extracted download, just run `bash install.sh` from the project directory.
 
 **Windows (PowerShell 7, Docker Desktop running Linux containers)**
 
@@ -44,6 +57,17 @@ pwsh -File .\install.ps1
 The installers create local configuration with independent secrets, build and start the containers, apply database migrations, initialize roles and seed a three-product synthetic catalogue.
 
 Open **http://127.0.0.1:8080/**. Use the [installation guide](docs/INSTALLATION.md) for prerequisites, manual Docker builds, a native PHP/MySQL development setup, archive verification, configuration, lifecycle commands and troubleshooting.
+
+### Lifecycle commands
+
+| Action | Kali / Ubuntu / Debian | Windows PowerShell |
+|---|---|---|
+| Status | `bash install.sh status` | `pwsh -File .\install.ps1 status` |
+| Start | `bash install.sh start` | `pwsh -File .\install.ps1 start` |
+| Stop | `bash install.sh stop` | `pwsh -File .\install.ps1 stop` |
+| Rebuild and migrate | `bash install.sh update` | `pwsh -File .\install.ps1 update` |
+
+The update action rebuilds your local source; it does not download new code. Stop preserves persistent volumes. See the [installation guide](docs/INSTALLATION.md) before updating.
 
 ## Explore the application
 
