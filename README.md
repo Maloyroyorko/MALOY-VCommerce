@@ -17,8 +17,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M04 | Cart and wishlist | Development acceptance passed |
 | M05 | Checkout and payments | Development acceptance passed |
 | M06 | Seller/admin | Development acceptance passed |
-| M07 | REST API | Implementation submitted; acceptance pending CI |
-| M08 | OAuth/OIDC | Planned |
+| M07 | REST API | Development acceptance passed |
+| M08 | OAuth/OIDC | Awaiting approval |
 | M09 | Document and internal services | Planned |
 | M10 | Web security testing | Planned |
 | M11 | API security testing | Planned |
@@ -119,16 +119,18 @@ See [M07 implementation](docs/M07-IMPLEMENTATION-STATUS.md), [OpenAPI contract](
 
 | Task | Scope | Status |
 |---|---|---|
-| M07.1 | Versioned route registry | CI verification pending |
-| M07.2 | Bearer-session authentication | CI verification pending |
-| M07.3 | RBAC and ownership | CI verification pending |
-| M07.4 | JSON validation and request limits | CI verification pending |
-| M07.5 | Consistent errors and request IDs | CI verification pending |
-| M07.6 | Existing commerce endpoints | CI verification pending |
-| M07.7 | Pagination and filters | CI verification pending |
-| M07.8 | OpenAPI documentation | CI verification pending |
-| M07.9 | Local smoke collection | CI verification pending |
-| M07.10 | Regression and acceptance | CI verification pending |
+| M07.1 | Versioned route registry | Passed |
+| M07.2 | Bearer-session authentication | Passed |
+| M07.3 | RBAC and ownership | Passed |
+| M07.4 | JSON validation and request limits | Passed |
+| M07.5 | Consistent errors and request IDs | Passed |
+| M07.6 | Existing commerce endpoints | Passed |
+| M07.7 | Pagination and filters | Passed |
+| M07.8 | OpenAPI documentation | Passed |
+| M07.9 | Local smoke collection | Passed |
+| M07.10 | Regression and acceptance | 48 tests, 4033 assertions passed |
+
+M07 CI: [run 52125438932](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52125438932) — PHP 8.4.29, MySQL 8.4, PHPUnit 11.5.58; 48 tests and 4033 assertions passed. The local Postman collection and independent OpenAPI validator were not separately run.
 
 ## Technology baseline
 
