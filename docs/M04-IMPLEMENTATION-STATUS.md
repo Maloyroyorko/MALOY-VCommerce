@@ -1,7 +1,7 @@
 # M04 — Cart & Wishlist
 Credit to: Maloy Roy Orko – Web Security Insights
 
-Status: implemented; awaiting CI verification.
+Status: development acceptance passed; interactive browser and deployment acceptance remain pending.
 
 | Task | Deliverable |
 |---|---|
@@ -20,4 +20,4 @@ Currency is BDT. Fixed discounts are expressed in minor units (100 = BDT 1); per
 The browser uses the existing in-memory login approach; navigation or reload requires authentication again. The UI is real HTML/JavaScript invoking the JSON API; interactive browser execution and Docker/Nginx acceptance remain pending. Role seeding is required after migration.
 
 ## Verification
-Tests include account isolation, live catalogue prices, stale stock, rollback, coupon eligibility/cap, protected endpoints, and concurrent writes to the same cart. CI result pending.
+Tests include account isolation, live catalogue prices, stale stock, rollback, coupon eligibility/cap, protected endpoints, and concurrent writes to the same cart. CI passed on implementation commit `1d2541e33dcdf9bd381a7ad25ec94f86d163be38`: [GitHub Actions run 52116363749](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52116363749), job 161150780140. Composer manifest validation, dependency installation and PHPUnit succeeded. PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. Exact log: `OK (38 tests, 413 assertions)` in 24.556 seconds, 10 MB PHPUnit memory. Local Node.js syntax check passed for shopping.js. No skipped tests or failures reported. M05 is awaiting approval.
