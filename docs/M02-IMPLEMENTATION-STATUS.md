@@ -10,7 +10,7 @@
 | M02.1 | Identity/profile/address/session/reset/verification schema and role seeding | Implemented; CI passed | `202612270004_create_identity_tables.php`, `RoleSeeder.php`, `IdentitySchemaTest.php` |
 | M02.2 | Registration and duplicate-account handling | Implemented; CI passed | `RegistrationService.php`, `RegistrationController.php`, `RegistrationServiceTest.php` |
 | M02.3 | Login/logout and session rotation | API integration tests passed; HTTP acceptance pending | `SessionService.php`, `SessionController.php`, `SessionServiceTest.php` |
-| M02.4 | Password management | Pending | — |
+| M02.4 | Password management | Implemented; CI pending | `PasswordService.php`, `PasswordController.php`, `PasswordServiceTest.php` |
 | M02.5 | Password-reset token workflow | Pending | — |
 | M02.6 | Email verification with local mail capture | Pending | — |
 | M02.7 | Profile and address management | Pending | — |
@@ -43,6 +43,14 @@
 - Eight-hour absolute expiry; previous token for the same account revoked on re-login when supplied.
 - Logout revokes the presented token; login and logout write audit events.
 - Browser authentication, throttling and broader identity security regression remain open.
+
+## M02.4 password management
+
+- Authenticated password change via `POST /api/v1/auth/password`; current credentials and active verified account required.
+- Account row locked before session verification to serialize changes with login.
+- Password hashed via PHP; every session for that account revoked atomically with the update and audit event.
+- No password or token stored in the audit event; failed authentication leaves password and sessions unchanged.
+- The caller must reauthenticate. Password reset and email verification remain separate future tasks.
 
 ## CI evidence
 

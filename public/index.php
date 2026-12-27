@@ -14,6 +14,8 @@ use MaloyVCommerce\Controllers\RegistrationController;
 use MaloyVCommerce\Services\Auth\RegistrationService;
 use MaloyVCommerce\Controllers\SessionController;
 use MaloyVCommerce\Services\Auth\SessionService;
+use MaloyVCommerce\Controllers\PasswordController;
+use MaloyVCommerce\Services\Auth\PasswordService;
 
 define('BASE_PATH', dirname(__DIR__));
 require BASE_PATH . '/bootstrap/autoload.php';
@@ -38,5 +40,9 @@ $sessionController = static fn(): SessionController => new SessionController(new
 $router->post('/api/v1/auth/login', static fn(Request $request): Response => $sessionController()->login($request));
 $router->post('/api/v1/auth/logout', static fn(Request $request): Response => $sessionController()->logout($request));
 $router->get('/api/v1/auth/session', static fn(Request $request): Response => $sessionController()->current($request));
+
+$router->post('/api/v1/auth/password', static function (Request $request) use ($database): Response {
+    return (new PasswordController(new PasswordService($database->connection())))->change($request);
+});
 
 (new Application($router, $config, $logger, $database))->run(Request::fromGlobals());

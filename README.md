@@ -27,7 +27,7 @@ See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and
 | M02.1 | Identity schema and role seeding | Implemented; CI passed |
 | M02.2 | Registration and duplicate-account protection | Implemented; CI passed |
 | M02.3 | Login/logout and session rotation | API integration tests passed; HTTP acceptance pending |
-| M02.4 | Password management | Pending |
+| M02.4 | Password management | Implemented; CI pending |
 | M02.5 | Password reset | Pending |
 | M02.6 | Email verification | Pending |
 | M02.7 | Profile and address management | Pending |
@@ -105,6 +105,10 @@ Passwords must be 12–72 bytes. New accounts are pending until the email-verifi
 - `POST /api/v1/auth/logout` — revokes the presented token and returns HTTP 204.
 
 Send the session token only in the Authorization header as a Bearer token. Tokens expire after eight hours, are stored only as SHA-256 digests, and are replaced on login; a supplied previous token for the same account is revoked. Responses are not cacheable. Use TLS outside loopback development. Public registration is still pending email verification; active account fixtures are used only in integration tests. Browser login UI and login throttling remain future work.
+
+## Password management API (M02.4)
+
+`POST /api/v1/auth/password` requires an active, verified account, a valid Bearer session token, and JSON containing `current_password` and `new_password`. The replacement must differ from the current password and contain 12–72 bytes without NUL characters. On success the endpoint returns HTTP 204 and revokes **all** the account's sessions, including the calling session. Log in again with the replacement password. The password update, revocations and secret-free audit event commit atomically. Failed authentication returns HTTP 401; invalid input returns HTTP 422 (malformed JSON 400, unsupported type 415, oversized body 413). Other accounts' sessions are unaffected.
 
 ## Tests
 
