@@ -1,6 +1,6 @@
 # M02 — Authentication & User Management
 
-**Status:** In progress — M02.1 and M02.2 integration tests passed; M02.3 API integration tests passed; deployed HTTP and browser acceptance pending.  
+**Status:** In progress — M02.1 and M02.2 integration tests passed; M02.3 and M02.4 API integration tests passed; deployed HTTP and browser acceptance pending.  
 **Dependency:** M01 foundation. M01 remains open pending its environment-backed acceptance evidence.
 
 ## Task register
@@ -10,7 +10,7 @@
 | M02.1 | Identity/profile/address/session/reset/verification schema and role seeding | Implemented; CI passed | `202612270004_create_identity_tables.php`, `RoleSeeder.php`, `IdentitySchemaTest.php` |
 | M02.2 | Registration and duplicate-account handling | Implemented; CI passed | `RegistrationService.php`, `RegistrationController.php`, `RegistrationServiceTest.php` |
 | M02.3 | Login/logout and session rotation | API integration tests passed; HTTP acceptance pending | `SessionService.php`, `SessionController.php`, `SessionServiceTest.php` |
-| M02.4 | Password management | Implemented; CI pending | `PasswordService.php`, `PasswordController.php`, `PasswordServiceTest.php` |
+| M02.4 | Password management | API integration tests passed; HTTP acceptance pending | `PasswordService.php`, `PasswordController.php`, `PasswordServiceTest.php` |
 | M02.5 | Password-reset token workflow | Pending | — |
 | M02.6 | Email verification with local mail capture | Pending | — |
 | M02.7 | Profile and address management | Pending | — |
@@ -57,6 +57,8 @@
 [Run 52104023252](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52104023252), commit `3c60c6e2fda798ea31d778b8ea46cf2965a77034`: PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58, 12 tests and 35 assertions passed.
 
 [Run 52104397287](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52104397287), commit `92838968e0322b9a3dd5896bbbe6a7ce19b00c7c`: PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58, **16 tests and 68 assertions passed**; Composer validation passed. The new tests call the service and controller against MySQL. No deployed HTTP/Nginx/browser authentication test is claimed.
+
+[Run 52105203574](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52105203574), commit `e0178982f1d79516cf2fe4c44db6b958b7c5611d`: PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58, **20 tests and 115 assertions passed**. Composer validation passed. Password-change integration verifies credential replacement, account-scoped invalidation, audit persistence, rejection of invalid sessions and input. Deployed HTTP, browser UI and concurrent request stress tests not run.
 
 ## Commands
 
