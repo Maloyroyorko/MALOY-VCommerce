@@ -133,6 +133,29 @@ final class CheckoutTest extends TestCase
         self::assertSame('pending',$this->checkout->detail($a,$o['public_id'])['status']);
         $this->checkout->settle($a,$o['public_id'],'cancel');
     }
+    public function testProductionRouteGatesPreservePendingOrder():void {
+        [$user,$email]=$this->account();$order=$this->create($user);$ref=$order['public_id'];
+        $token=(new SessionService($this->pdo))->login($email,self::PASSWORD);self::assertIsString($token);
+        $stock=$this->stock();
+        $db=new Database(Config::load(BASE_PATH.'/.env'),new Logger(BASE_PATH.'/storage/logs/test.log','error'));
+        $factory=require BASE_PATH.'/bootstrap/routes.php';
+        foreach(['production','staging'] as $environment){
+            $router=$factory($db,new Config(['app.env'=>$environment,'checkout.test_payments'=>true,'oidc.enabled'=>true]));
+            $request=new Request('POST','/api/v1/orders/pay-test',[],['Content-Type'=>'application/json','Authorization'=>'Bearer '.$token],json_encode(['ref'=>$ref],JSON_THROW_ON_ERROR));
+            self::assertSame(403,$router->dispatch($request)->status);
+            self::assertSame(404,$router->dispatch(new Request('GET','/.well-known/openid-configuration'))->status);
+            self::assertSame(404,$router->dispatch(new Request('GET','/oidc/jwks'))->status);
+            self::assertSame('pending',$this->checkout->detail($user,$ref)['status']);
+            self::assertSame($stock,$this->stock());
+        }
+        $router=$factory($db,new Config(['app.env'=>'local','checkout.test_payments'=>false,'oidc.enabled'=>false]));
+        self::assertSame(403,$router->dispatch($request)->status);
+        self::assertSame(404,$router->dispatch(new Request('GET','/oidc/jwks'))->status);
+        self::assertSame('pending',$this->checkout->detail($user,$ref)['status']);
+        self::assertSame($stock,$this->stock());
+        $this->checkout->settle($user,$ref,'cancel');
+    }
+
     public function testConcurrentReservationsNeverOversell():void {
         [$a]=$this->account();[$b]=$this->account();$workers=[];
         foreach([$a,$b] as $u)self::assertTrue($this->shop->changeQuantity($u,$this->variant,6,true));

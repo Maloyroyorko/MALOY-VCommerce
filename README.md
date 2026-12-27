@@ -25,7 +25,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M12 | SSRF security assessment | Development acceptance passed |
 | M13 | Resource limits and concurrency testing | Development acceptance passed |
 | M14 | Combined security scenarios | Development acceptance passed |
-| M15 | Security regression | Awaiting approval |
+| M15 | Security regression | Implementation submitted; acceptance pending |
 | M16 | Patched application | Planned |
 | M17 | Documentation and lab UX | Planned |
 | M18 | Docker, Linux/Windows installers and release | Planned |
@@ -258,7 +258,7 @@ See [M14 combined scenarios and acceptance](docs/M14-IMPLEMENTATION-STATUS.md). 
 
 [GitHub Actions run 52135117675](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135117675) on commit `6e8beea27637fd2e0e9ee547f0d45a214db862d9`: success. PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58; **69 tests, 5320 assertions passed** in 38.630 seconds. Composer, normalized Compose network policy, isolated worker runtime (including IPv4 default-route absence and authenticated render), and Nginx syntax passed. Initial run [52134869399](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52134869399) found the missing private signing-key fixture directory; the corrective commit initialized it with mode 0700 before creating the ephemeral key.
 
-M15 requires approval.
+M15 implementation submitted; acceptance pending. See [M15 security regression](docs/M15-IMPLEMENTATION-STATUS.md).
 
 ## Technology baseline
 
