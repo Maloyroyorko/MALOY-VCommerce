@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace MaloyVCommerce\Services\Auth;
 
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 
 final class RecoveryService
 {
@@ -87,8 +88,7 @@ final class RecoveryService
                 $this->pdo->prepare('UPDATE user_sessions SET revoked_at = CURRENT_TIMESTAMP WHERE user_id = :id AND revoked_at IS NULL')->execute(['id' => $id]);
                 $action = 'user.password_reset';
             }
-            $this->pdo->prepare("INSERT INTO audit_logs (actor_user_id, action, object_type, object_id)
-                VALUES (:actor, :action, 'user', :object)")->execute(['actor' => $id, 'action' => $action, 'object' => (string) $id]);
+            AuditWriter::record($this->pdo,(int)$id,$action,'user',(string)$id);
             $this->pdo->commit();
             return true;
         } catch (\Throwable $e) {

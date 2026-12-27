@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace MaloyVCommerce\Services\Shopping;
 
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 
 final class ShoppingService
 {
@@ -190,7 +191,7 @@ final class ShoppingService
             $this->pdo->beginTransaction();
             try{
                 $this->saveCoupon($data);
-                $this->pdo->prepare("INSERT INTO audit_logs(actor_user_id,action,object_type,object_id) VALUES(:actor,'admin.coupon_saved','coupon',:code)")->execute(['actor'=>$actor,'code'=>self::code($data['code']??null)]);
+                AuditWriter::record($this->pdo,$actor,'admin.coupon_saved','coupon',self::code($data['code']??null));
                 $this->pdo->commit();return;
             }catch(\Throwable $e){$this->rollback();throw $e;}
         }

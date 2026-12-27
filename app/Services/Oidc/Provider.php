@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace MaloyVCommerce\Services\Oidc;
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 
 final class Provider {
  public const CLIENT='vcommerce-local-demo';
@@ -48,10 +49,10 @@ final class Provider {
   $p=$this->validateAuthorization($input);
   return $this->tx(function()use($p,$sessionToken,$approved){
    $session=$this->activeSession($sessionToken);if(!$session)return null;
-   if(!$approved){$this->exec("INSERT INTO audit_logs(actor_user_id,action,object_type) VALUES(?,'oidc.consent_denied','oidc')",[$session['user_id']]);return $this->callback().'?'.http_build_query(['error'=>'access_denied','state'=>$p['state'],'iss'=>$this->issuer],'','&',PHP_QUERY_RFC3986);}
+   if(!$approved){AuditWriter::record($this->pdo,(int)$session['user_id'],'oidc.consent_denied','oidc');return $this->callback().'?'.http_build_query(['error'=>'access_denied','state'=>$p['state'],'iss'=>$this->issuer],'','&',PHP_QUERY_RFC3986);}
    $this->exec('INSERT INTO oidc_grants(user_id,session_digest,client_id,scope) VALUES(?,?,?,?)',[$session['user_id'],$session['session_token_hash'],self::CLIENT,$p['scope']]);
    $grant=(int)$this->pdo->lastInsertId();
-   $this->exec("INSERT INTO audit_logs(actor_user_id,action,object_type,object_id) VALUES(?,'oidc.consent_granted','oidc',?)",[$session['user_id'],(string)$grant]);
+   AuditWriter::record($this->pdo,(int)$session['user_id'],'oidc.consent_granted','oidc',(string)$grant);
    $code=SigningKey::b64(random_bytes(32));
    $this->exec('INSERT INTO oidc_codes(digest,grant_id,redirect_uri,challenge,nonce,expires_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP + INTERVAL 90 SECOND)',[hash('sha256',$code),$grant,$p['redirect_uri'],$p['challenge'],$p['nonce']]);
    return $this->callback().'?'.http_build_query(['code'=>$code,'state'=>$p['state'],'iss'=>$this->issuer],'','&',PHP_QUERY_RFC3986);
@@ -84,7 +85,7 @@ final class Provider {
  public function consents(string $sessionToken,bool $revoke=false):?array{
   return $this->tx(function()use($sessionToken,$revoke){
    $s=$this->activeSession($sessionToken);if(!$s)return null;
-   if($revoke){$this->exec('UPDATE oidc_grants SET revoked_at=CURRENT_TIMESTAMP WHERE user_id=? AND client_id=? AND revoked_at IS NULL',[$s['user_id'],self::CLIENT]);$this->exec("INSERT INTO audit_logs(actor_user_id,action,object_type) VALUES(?,'oidc.consent_revoked','oidc')",[$s['user_id']]);return [];}
+   if($revoke){$this->exec('UPDATE oidc_grants SET revoked_at=CURRENT_TIMESTAMP WHERE user_id=? AND client_id=? AND revoked_at IS NULL',[$s['user_id'],self::CLIENT]);AuditWriter::record($this->pdo,(int)$s['user_id'],'oidc.consent_revoked','oidc');return [];}
    $q=$this->pdo->prepare('SELECT client_id,scope,created_at,revoked_at FROM oidc_grants WHERE user_id=? AND client_id=? ORDER BY id DESC LIMIT 50');$q->execute([$s['user_id'],self::CLIENT]);return ['grants'=>$q->fetchAll(PDO::FETCH_ASSOC)];
   });
  }

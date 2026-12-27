@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace MaloyVCommerce\Services\Catalogue;
 
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 
 final class CatalogueService
 {
@@ -30,7 +31,7 @@ final class CatalogueService
             $this->pdo->beginTransaction();
             try{
                 $id=$this->saveTaxonomy($kind,$data);
-                if($id!==null)$this->pdo->prepare('INSERT INTO audit_logs(actor_user_id,action,object_type,object_id) VALUES(:actor,:action,:type,:id)')->execute(['actor'=>$actor,'action'=>'admin.taxonomy_saved','type'=>$kind,'id'=>(string)$id]);
+                if($id!==null)AuditWriter::record($this->pdo,$actor,'admin.taxonomy_saved',$kind,(string)$id);
                 $this->pdo->commit();return $id;
             }catch(\Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}
         }
@@ -240,8 +241,7 @@ final class CatalogueService
     }
     private function audit(int $owner,string $action,int $id): void
     {
-        $this->pdo->prepare("INSERT INTO audit_logs(actor_user_id,action,object_type,object_id) VALUES(:owner,:action,'product',:id)")
-            ->execute(['owner'=>$owner,'action'=>$action,'id'=>(string)$id]);
+        AuditWriter::record($this->pdo,$owner,$action,'product',(string)$id);
     }
     public static function id(mixed $v): int
     {

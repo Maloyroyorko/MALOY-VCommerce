@@ -173,6 +173,121 @@ final class CheckoutTest extends TestCase
         }finally{foreach($workers as [$p,$pipes]){proc_terminate($p);fclose($pipes[1]);fclose($pipes[2]);proc_close($p);}}
     }
 
+    public function testCombinedIdentityCommerceOidcAndAudit():void{
+        [$a,$emailA]=$this->account();[$b,$emailB]=$this->account();[$admin,$adminEmail]=$this->account('administrator');
+        $socket=stream_socket_server('tcp://127.0.0.1:0',$errno,$errstr);self::assertIsResource($socket);
+        $host=stream_socket_get_name($socket,false);fclose($socket);$issuer='http://'.$host;
+        $key=BASE_PATH.'/storage/private/oidc-signing.pem';$keyCreated=!is_file($key);
+        if($keyCreated)\MaloyVCommerce\Services\Oidc\SigningKey::create($key);
+        $env=['APP_ENV'=>'test','OIDC_ENABLED'=>'true','OIDC_ISSUER'=>$issuer,'DOCUMENT_RENDERER'=>'local','CHECKOUT_TEST_PAYMENTS'=>'true','LOG_LEVEL'=>'info'];$before=[];
+        foreach($env as $k=>$v){$before[$k]=getenv($k);putenv($k.'='.$v);}
+        $appLog=BASE_PATH.'/storage/logs/app.log';clearstatcache(true,$appLog);$offset=is_file($appLog)?filesize($appLog):0;
+        $log=tempnam(sys_get_temp_dir(),'combined-http-');
+        $proc=proc_open([PHP_BINARY,'-S',$host,'-t',BASE_PATH.'/public'],[0=>['pipe','r'],1=>['file',$log,'a'],2=>['file',$log,'a']],$pipes,BASE_PATH);
+        foreach($before as $k=>$v)putenv($v===false?$k:$k.'='.$v);
+        try{
+            self::assertIsResource($proc);fclose($pipes[0]);$ready=false;
+            for($i=0;$i<50;$i++){$probe=@stream_socket_client('tcp://'.$host,$errno,$errstr,0.1);if(is_resource($probe)){fclose($probe);$ready=true;break;}usleep(100000);}self::assertTrue($ready);
+            $call=static function(string $method,string $path,?array $data=null,?string $token=null,bool $form=false)use($issuer):array{
+                $headers='Content-Type: '.($form?'application/x-www-form-urlencoded':'application/json')."\r\nOrigin: ".$issuer."\r\nX-Request-ID: fixture-client-id\r\n";
+                if($token!==null)$headers.='Authorization: Bearer '.$token."\r\n";
+                $content=$data===null?'':($form?http_build_query($data):json_encode($data,JSON_THROW_ON_ERROR));
+                $ctx=stream_context_create(['http'=>['method'=>$method,'header'=>$headers,'content'=>$content,'ignore_errors'=>true,'follow_location'=>0,'timeout'=>10]]);
+                $raw=file_get_contents($issuer.$path,false,$ctx);$h=http_get_last_response_headers();
+                self::assertMatchesRegularExpression('/x-request-id: [0-9a-f]{24}/i',implode("\n",$h));
+                preg_match('/x-request-id: ([0-9a-f]{24})/i',implode("\n",$h),$m);
+                self::assertNotSame('fixture-client-id',$m[1]);
+                return [(int)explode(' ',$h[0],3)[1],json_decode($raw?:'',true),$m[1],$raw,strtolower(implode("\n",$h))];
+            };
+            $expect=static function(int $status,array $response):array{
+                self::assertSame($status,$response[0]);return $response;
+            };
+            $audit=function(string $request,int $actor,string $action,?string $object=null):void{
+                $q=$this->pdo->prepare('SELECT actor_user_id,action,object_id FROM audit_logs WHERE request_id=? ORDER BY id');
+                $q->execute([$request]);$rows=$q->fetchAll(\PDO::FETCH_ASSOC);self::assertCount(1,$rows);
+                self::assertSame($actor,(int)$rows[0]['actor_user_id']);self::assertSame($action,$rows[0]['action']);self::assertSame($object,$rows[0]['object_id']);
+            };
+            $home=$expect(200,$call('GET','/'));self::assertStringContainsString('MALOY VCommerce',$home[3]);self::assertStringContainsString('x-content-type-options: nosniff',$home[4]);
+            $loginA=$expect(200,$call('POST','/api/v1/auth/login',['email'=>$emailA,'password'=>self::PASSWORD]));$token=$loginA[1]['access_token'];
+            $loginB=$expect(200,$call('POST','/api/v1/auth/login',['email'=>$emailB,'password'=>self::PASSWORD]));$other=$loginB[1]['access_token'];
+            $loginAdmin=$expect(200,$call('POST','/api/v1/auth/login',['email'=>$adminEmail,'password'=>self::PASSWORD]));$operator=$loginAdmin[1]['access_token'];
+            $audit($loginA[2],$a,'session.login');$audit($loginB[2],$b,'session.login');$audit($loginAdmin[2],$admin,'session.login');
+            self::assertSame(403,$call('GET','/api/v1/admin/summary',null,$token)[0]);
+            self::assertSame(200,$call('GET','/api/v1/admin/summary',null,$operator)[0]);
+            $expect(200,$call('POST','/api/v1/cart/items',['variant_id'=>$this->variant,'quantity'=>2],$token));
+            $address=$this->address($a);
+            $placed=$expect(200,$call('POST','/api/v1/checkout',['address_id'=>$address,'request_key'=>bin2hex(random_bytes(16))],$token));$ref=$placed[1]['public_id'];
+            $audit($placed[2],$a,'order.placed',$ref);self::assertSame('pending',$placed[1]['status']);self::assertSame(2,(int)$this->stock()['reserved_quantity']);
+            $expect(404,$call('GET','/api/v1/orders/detail?ref='.$ref,null,$other));
+            $expect(404,$call('POST','/api/v1/documents/invoice',['order_ref'=>$ref],$token));
+            $paid=$expect(200,$call('POST','/api/v1/orders/pay-test',['ref'=>$ref],$token));self::assertSame('paid',$paid[1]['status']);
+            $audit($paid[2],$a,'order.paid',$ref);self::assertSame(8,(int)$this->stock()['quantity']);self::assertSame(0,(int)$this->stock()['reserved_quantity']);
+            $again=$expect(200,$call('POST','/api/v1/orders/pay-test',['ref'=>$ref],$token));self::assertSame($paid[1]['payment']['reference'],$again[1]['payment']['reference']);
+            $q=$this->pdo->prepare('SELECT COUNT(*) FROM audit_logs WHERE request_id=?');$q->execute([$again[2]]);self::assertSame(0,(int)$q->fetchColumn());
+            $invoice=$expect(200,$call('POST','/api/v1/documents/invoice',['order_ref'=>$ref],$token));$doc=$invoice[1]['public_id'];$audit($invoice[2],$a,'document.invoice_created',$doc);
+            $expect(404,$call('GET','/api/v1/documents/download?ref='.$doc,null,$other));
+            $download=$expect(200,$call('GET','/api/v1/documents/download?ref='.$doc,null,$token));$audit($download[2],$a,'document.downloaded',$doc);
+            self::assertSame($invoice[1]['sha256'],hash('sha256',$download[3]));self::assertStringContainsString('content-disposition: attachment',$download[4]);
+            // Local OIDC consent with PKCE, from the same commerce session.
+            $b64=static fn(string $value):string=>\MaloyVCommerce\Services\Oidc\SigningKey::b64($value);
+            $verifier=$b64(random_bytes(32));$state=$b64(random_bytes(32));
+            $auth=['client_id'=>\MaloyVCommerce\Services\Oidc\Provider::CLIENT,'redirect_uri'=>$issuer.'/oidc-callback.html','response_type'=>'code','scope'=>'openid','state'=>$state,'nonce'=>$b64(random_bytes(32)),'code_challenge'=>$b64(hash('sha256',$verifier,true)),'code_challenge_method'=>'S256','approve'=>true];
+            $grant=$expect(200,$call('POST','/oidc/authorize',$auth,$token));
+            parse_str(parse_url($grant[1]['redirect_uri'],PHP_URL_QUERY),$params);self::assertSame($state,$params['state']);
+            $q=$this->pdo->prepare("SELECT actor_user_id,object_id FROM audit_logs WHERE request_id=? AND action='oidc.consent_granted'");$q->execute([$grant[2]]);$g=$q->fetch();self::assertSame($a,(int)$g['actor_user_id']);self::assertNotEmpty($g['object_id']);
+            $oidc=$expect(200,$call('POST','/oidc/token',['grant_type'=>'authorization_code','client_id'=>$auth['client_id'],'redirect_uri'=>$auth['redirect_uri'],'code'=>$params['code'],'code_verifier'=>$verifier],null,true));
+            $oidcToken=$oidc[1]['access_token'];self::assertSame(['sub'=>(string)$a],$expect(200,$call('GET','/oidc/userinfo',null,$oidcToken))[1]);
+            $expect(401,$call('GET','/api/v1/profile',null,$oidcToken));
+            $own=$expect(200,$call('GET','/api/v1/audit',null,$token))[1]['events'];
+            self::assertContains($placed[2],array_column($own,'request_id'));self::assertNotContains($loginB[2],array_column($own,'request_id'));
+            $revoked=$expect(204,$call('POST','/api/v1/admin/users/action',['user_id'=>$a,'action'=>'revoke_sessions'],$operator));$audit($revoked[2],$admin,'admin.revoke_sessions',(string)$a);
+            $denied=$expect(401,$call('GET','/api/v1/profile',null,$token));self::assertSame($denied[2],$denied[1]['request_id']);
+            $expect(401,$call('GET','/oidc/userinfo',null,$oidcToken));
+            $expect(200,$call('GET','/api/v1/profile',null,$other));
+            $adminEvents=$expect(200,$call('GET','/api/v1/admin/audit',null,$operator))[1]['items'];self::assertContains($revoked[2],array_column($adminEvents,'request_id'));
+            $q=$this->pdo->prepare('SELECT COUNT(*) FROM audit_logs WHERE request_id=?');$q->execute([$denied[2]]);self::assertSame(0,(int)$q->fetchColumn());
+            $records=file_get_contents($appLog,false,null,$offset,262144);
+            self::assertIsString($records);self::assertStringNotContainsString(self::PASSWORD,$records);self::assertStringNotContainsString($token,$records);self::assertStringNotContainsString($oidcToken,$records);self::assertStringNotContainsString($params['code'],$records);
+            $byId=[];foreach(explode("\n",trim($records)) as $line){$record=json_decode($line,true);if(is_array($record))$byId[$record['context']['request_id']??''][]=$record;}
+            foreach([$placed[2]=>200,$paid[2]=>200,$invoice[2]=>200,$grant[2]=>200,$revoked[2]=>204,$denied[2]=>401] as $id=>$status){
+                $events=$byId[$id]??[];self::assertContains('HTTP request',array_column($events,'message'));self::assertContains('HTTP response',array_column($events,'message'));
+                $statuses=[];foreach($events as $entry)if($entry['message']==='HTTP response')$statuses[]=$entry['context']['status'];
+                self::assertSame([$status],$statuses);
+            }
+        }finally{
+            if(is_resource($proc)){proc_terminate($proc);proc_close($proc);}if(is_file($log))unlink($log);
+            if($keyCreated&&is_file($key))unlink($key);
+        }
+    }
+
+    public function testPaidOrderThroughActualIsolatedWorkerFixture():void{
+        [$a]=$this->account();[$b]=$this->account();$order=$this->create($a);
+        $secret=bin2hex(random_bytes(32));$before=getenv('DOCUMENT_SERVICE_TOKEN');$beforeEnv=getenv('APP_ENV');
+        putenv('DOCUMENT_SERVICE_TOKEN='.$secret);putenv('APP_ENV=testing');
+        $socket=stream_socket_server('tcp://127.0.0.1:0',$errno,$errstr);self::assertIsResource($socket);$host=stream_socket_get_name($socket,false);fclose($socket);$port=(int)substr(strrchr($host,':'),1);
+        $log=tempnam(sys_get_temp_dir(),'combined-worker-');
+        $proc=proc_open([PHP_BINARY,'-S',$host,'-t',BASE_PATH.'/internal/document-worker',BASE_PATH.'/internal/document-worker/router.php'],[0=>['pipe','r'],1=>['file',$log,'a'],2=>['file',$log,'a']],$pipes,BASE_PATH);
+        putenv($before===false?'DOCUMENT_SERVICE_TOKEN':'DOCUMENT_SERVICE_TOKEN='.$before);
+        try{
+            self::assertIsResource($proc);fclose($pipes[0]);$ready=false;
+            for($i=0;$i<50;$i++){$probe=@stream_socket_client('tcp://'.$host,$errno,$errstr,0.1);if(is_resource($probe)){fclose($probe);$ready=true;break;}usleep(100000);}self::assertTrue($ready);
+            $client=\MaloyVCommerce\Services\Documents\WorkerClient::loopbackForTest($secret,$port);$calls=0;
+            $docs=new \MaloyVCommerce\Services\Documents\DocumentService($this->pdo,static function(array $lines)use($client,&$calls):string{$calls++;return $client->render($lines);});
+            self::assertNull($docs->invoice($a,$order['public_id']));self::assertSame(0,$calls);
+            $paid=$this->checkout->settle($a,$order['public_id'],'pay');self::assertSame('paid',$paid['status']);
+            self::assertNull($docs->invoice($b,$order['public_id']));self::assertSame(0,$calls);
+            $bad=\MaloyVCommerce\Services\Documents\WorkerClient::loopbackForTest(bin2hex(random_bytes(32)),$port);
+            $unavailable=new \MaloyVCommerce\Services\Documents\DocumentService($this->pdo,static fn(array $lines):string=>$bad->render($lines));
+            try{$unavailable->invoice($a,$order['public_id']);self::fail('Expected worker denial.');}catch(\RuntimeException $e){self::assertSame('Document service rejected request.',$e->getMessage());}
+            self::assertSame([],$docs->list($a,1)['items']);
+            $invoice=$docs->invoice($a,$order['public_id']);self::assertSame(1,$calls);
+            self::assertSame($invoice,$docs->invoice($a,$order['public_id']));self::assertSame(1,$calls);
+            self::assertNull($docs->download($b,$invoice['public_id']));
+            $download=$docs->download($a,$invoice['public_id']);self::assertSame($invoice['sha256'],hash('sha256',$download['content_bytes']));
+            self::assertStringStartsWith('%PDF-1.4',$download['content_bytes']);
+        }finally{putenv($beforeEnv===false?'APP_ENV':'APP_ENV='.$beforeEnv);if(is_resource($proc)){proc_terminate($proc);proc_close($proc);}if(is_file($log))unlink($log);}
+    }
+
     public function testPrivateDocumentsAndPaidInvoiceOverHttp():void{
         [$a,$emailA]=$this->account();[$b,$emailB]=$this->account();
         $session=new SessionService($this->pdo);$tokenA=$session->login($emailA,self::PASSWORD);$tokenB=$session->login($emailB,self::PASSWORD);

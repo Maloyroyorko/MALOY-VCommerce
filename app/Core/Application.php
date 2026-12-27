@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace MaloyVCommerce\Core;
-use MaloyVCommerce\Core\Database\Database;use MaloyVCommerce\Core\Http\{Request,Response,ApiResponse,SecurityHeaders,RatePolicy,RateLimiter};use MaloyVCommerce\Core\Logging\Logger;
+use MaloyVCommerce\Core\Database\Database;use MaloyVCommerce\Core\Http\{Request,Response,ApiResponse,SecurityHeaders,RatePolicy,RateLimiter};use MaloyVCommerce\Core\Logging\{Logger,AuditWriter};
 final class Application {
  public function __construct(private readonly Router $router,private readonly Config $config,private readonly Logger $logger,private readonly Database $database){}
  public function run(Request $request):void{
@@ -12,6 +12,7 @@ final class Application {
   $label=in_array($method.' '.$path,$this->router->operations(),true)?$path:'[unmatched]';
   $this->logger->info('HTTP request',['request_id'=>$id,'method'=>in_array($method,['GET','POST','PUT','DELETE','PATCH','HEAD','OPTIONS'],true)?$method:'OTHER','path'=>$label]);
   $scope=RatePolicy::scope($request);
+  AuditWriter::begin($id);
   try{
    if($scope!==null&&strlen($request->body)>Request::MAX_BODY_BYTES)$response=Response::json(['error'=>'Body too large.'],413);
    else{
@@ -27,7 +28,9 @@ final class Application {
    $this->logger->error('API request failed',['request_id'=>$id,'exception'=>$e::class]);
    $response=Response::json(['error'=>'Internal Server Error'],500);
   }
+  finally{AuditWriter::end();}
   if($api)$response=ApiResponse::finalize($response,$id);
+  $this->logger->info('HTTP response',['request_id'=>$id,'path'=>$label,'status'=>$response->status]);
   header_remove('X-Powered-By');header('X-Request-ID: '.$id);
   SecurityHeaders::apply($response)->send();
  }

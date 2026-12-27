@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace MaloyVCommerce\Services\Documents;
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 use MaloyVCommerce\Services\Checkout\CheckoutService;
 
 final class DocumentService {
@@ -18,7 +19,7 @@ final class DocumentService {
  }
  private static function ref(string $ref):void{if(!preg_match('/\A[0-9a-f]{32}\z/',$ref))throw new \InvalidArgumentException('Invalid document reference.');}
  private function audit(int $user,string $action,string $ref):void{
-  $this->exec("INSERT INTO audit_logs(actor_user_id,action,object_type,object_id) VALUES(?,?,'document',?)",[$user,$action,$ref]);
+  AuditWriter::record($this->pdo,$user,$action,'document',$ref);
  }
  public function list(int $user,int $page):array{
   if($page<1||$page>1000)throw new \InvalidArgumentException('Invalid page.');

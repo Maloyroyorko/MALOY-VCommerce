@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace MaloyVCommerce\Services\Management;
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 use MaloyVCommerce\Services\Auth\PermissionService;
 
 final class ManagementService {
@@ -21,7 +22,7 @@ final class ManagementService {
   if(!(new PermissionService($this->pdo))->allows($actor,$admin?'admin.manage':'seller.manage'))throw new \DomainException('Forbidden.');
  }
  private function audit(int $actor,string $action,string $type,int|string $id):void{
-  $this->exec('INSERT INTO audit_logs(actor_user_id,action,object_type,object_id) VALUES(:actor,:action,:type,:id)',['actor'=>$actor,'action'=>$action,'type'=>$type,'id'=>(string)$id]);
+  AuditWriter::record($this->pdo,$actor,$action,$type,(string)$id);
  }
  private static function field(array $d,string $k,int $max,bool $required=true):string{
   $v=$d[$k]??'';if(!is_string($v)||strlen($v)>$max||preg_match('/[\x00-\x1f\x7f]/',$v)||($required&&trim($v)===''))throw new \InvalidArgumentException('Invalid '.$k.'.');return trim($v);
@@ -61,7 +62,7 @@ final class ManagementService {
    'users'=>$admin?"SELECT u.id,u.email,u.status,(u.email_verified_at IS NOT NULL) AS verified,EXISTS(SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=u.id AND r.name='seller') AS seller,EXISTS(SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=u.id AND r.name='administrator') AS administrator FROM users u ORDER BY u.id DESC":null,
    'stores'=>$admin?"SELECT s.id,s.user_id,st.name,st.slug,st.description FROM sellers s LEFT JOIN seller_stores st ON st.seller_id=s.id ORDER BY s.id DESC":null,
    'orders'=>$admin?"SELECT public_id,status,currency,total_minor,created_at,paid_at FROM orders ORDER BY id DESC":null,
-   'audit'=>$admin?"SELECT actor_user_id,action,object_type,object_id,created_at FROM audit_logs ORDER BY id DESC":null,
+   'audit'=>$admin?"SELECT actor_user_id,action,object_type,object_id,created_at,request_id FROM audit_logs ORDER BY id DESC":null,
    default=>null
   };
   if($sql===null)throw new \DomainException('Forbidden.');

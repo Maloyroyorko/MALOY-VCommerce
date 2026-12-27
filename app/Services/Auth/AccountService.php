@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace MaloyVCommerce\Services\Auth;
 
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 
 final class AccountService
 {
@@ -110,8 +111,7 @@ final class AccountService
             $q->execute(['user' => $user, 'id' => $id]);
             $changed = $q->rowCount() === 1;
             if ($changed) {
-                $this->pdo->prepare("INSERT INTO audit_logs (actor_user_id,action,object_type,object_id)
-                    VALUES (:user,'session.revoked','session',:id)")->execute(['user' => $user, 'id' => (string) $id]);
+                AuditWriter::record($this->pdo,$user,'session.revoked','session',(string)$id);
             }
             $this->pdo->commit();
             return $changed;
@@ -123,7 +123,7 @@ final class AccountService
 
     public function audit(int $user): array
     {
-        $q = $this->pdo->prepare('SELECT action, object_type, object_id, created_at FROM audit_logs WHERE actor_user_id = :id ORDER BY id DESC LIMIT 100');
+        $q = $this->pdo->prepare('SELECT action, object_type, object_id, created_at, request_id FROM audit_logs WHERE actor_user_id = :id ORDER BY id DESC LIMIT 100');
         $q->execute(['id' => $user]);
         return $q->fetchAll(PDO::FETCH_ASSOC);
     }

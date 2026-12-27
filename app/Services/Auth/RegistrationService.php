@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace MaloyVCommerce\Services\Auth;
 
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 use PDOException;
 use RuntimeException;
 
@@ -66,11 +67,7 @@ final class RegistrationService
             $profile = $this->pdo->prepare('INSERT INTO user_profiles (user_id) VALUES (:user_id)');
             $profile->execute(['user_id' => $userId]);
 
-            $audit = $this->pdo->prepare(
-                "INSERT INTO audit_logs (actor_user_id, action, object_type, object_id, metadata)
-                 VALUES (NULL, 'user.registered', 'user', :object_id, JSON_OBJECT('role', 'customer'))"
-            );
-            $audit->execute(['object_id' => (string) $userId]);
+            AuditWriter::record($this->pdo,null,'user.registered','user',(string)$userId,['role'=>'customer']);
 
             $this->pdo->commit();
             return true;

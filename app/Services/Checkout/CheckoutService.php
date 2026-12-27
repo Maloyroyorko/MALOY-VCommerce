@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace MaloyVCommerce\Services\Checkout;
 
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 use MaloyVCommerce\Services\Shopping\Money;
 
 final class CheckoutService
@@ -38,7 +39,7 @@ final class CheckoutService
         if(!preg_match('/\A[0-9a-f]{32}\z/',$key))throw new \InvalidArgumentException('Invalid reference.');
     }
     private function audit(int $user,string $action,string $reference):void {
-        $this->exec("INSERT INTO audit_logs(actor_user_id,action,object_type,object_id) VALUES(:user,:action,'order',:ref)",['user'=>$user,'action'=>$action,'ref'=>$reference]);
+        AuditWriter::record($this->pdo,$user,$action,'order',$reference);
     }
 
     public function place(int $user,int $address,string $key):array {

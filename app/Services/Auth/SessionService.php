@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace MaloyVCommerce\Services\Auth;
 
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 
 final class SessionService
 {
@@ -111,8 +112,6 @@ final class SessionService
 
     private function audit(int $id, string $action): void
     {
-        $statement = $this->pdo->prepare("INSERT INTO audit_logs (actor_user_id, action, object_type)
-            VALUES (:user, :action, 'session')");
-        $statement->execute(['user' => $id, 'action' => $action]);
+        AuditWriter::record($this->pdo,$id,$action,'session');
     }
 }

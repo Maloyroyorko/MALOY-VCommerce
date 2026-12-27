@@ -24,7 +24,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M11 | API security testing | Development acceptance passed |
 | M12 | SSRF security assessment | Development acceptance passed |
 | M13 | Resource limits and concurrency testing | Development acceptance passed |
-| M14 | Combined security scenarios | Awaiting approval |
+| M14 | Combined security scenarios | Implementation submitted; acceptance pending |
 | M15 | Security regression | Planned |
 | M16 | Patched application | Planned |
 | M17 | Documentation and lab UX | Planned |
@@ -240,7 +240,7 @@ See [M13 rate limiting, resource controls and concurrency evidence](docs/M13-IMP
 
 [GitHub Actions run 52133813731](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52133813731) on commit `38c9166f689473e72d8bcab145acf3643c61b53d`: success. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **67 tests, 5141 assertions passed** in 29.195 seconds. Composer, normalized Compose network policy, isolated document worker runtime and Nginx syntax passed. Initial run 52133559134 had one legacy assertion expecting the old 513 KiB Nginx cap; the correction requires 512 KiB and verifies the additional edge controls.
 
-M14 requires approval.
+M14 implementation is submitted; acceptance evidence is pending. See [combined scenarios](docs/M14-IMPLEMENTATION-STATUS.md).
 
 ## Technology baseline
 

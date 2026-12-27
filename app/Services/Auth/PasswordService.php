@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace MaloyVCommerce\Services\Auth;
 
 use PDO;
+use MaloyVCommerce\Core\Logging\AuditWriter;
 
 final class PasswordService
 {
@@ -55,9 +56,7 @@ final class PasswordService
                 WHERE user_id = :id AND revoked_at IS NULL');
             $revoke->execute(['id' => $id]);
             $this->pdo->prepare('UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE user_id = :id AND used_at IS NULL')->execute(['id' => $id]);
-            $audit = $this->pdo->prepare("INSERT INTO audit_logs (actor_user_id, action, object_type, object_id)
-                VALUES (:actor, 'user.password_changed', 'user', :object)");
-            $audit->execute(['actor' => $id, 'object' => (string) $id]);
+            AuditWriter::record($this->pdo,(int)$id,'user.password_changed','user',(string)$id);
             $this->pdo->commit();
             return true;
         } catch (\Throwable $error) {
