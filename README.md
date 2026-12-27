@@ -15,7 +15,7 @@ Linux/Kali: `bash install.sh`. Windows PowerShell 7: `pwsh -File .\\install.ps1`
 | Number | Milestone | Status |
 |---|---|---|
 | M00 | Architecture and specification | Defined |
-| M01 | Project foundation | Acceptance pending |
+| M01 | Project foundation | Development acceptance passed (revised scope) |
 | M02 | Authentication and user management | Development acceptance passed |
 | M03 | Product catalogue | Development acceptance passed |
 | M04 | Cart and wishlist | Development acceptance passed |
@@ -31,7 +31,7 @@ Linux/Kali: `bash install.sh`. Windows PowerShell 7: `pwsh -File .\\install.ps1`
 | M14 | Combined security scenarios | Development acceptance passed |
 | M15 | Security regression | Development acceptance passed |
 | M17 | Documentation and lab UX | Development acceptance passed |
-| M18 | Docker, Linux/Windows installers and release | Implementation submitted; acceptance pending |
+| M18 | Docker, Linux/Windows installers and release | Candidate CI passed; Windows native validation and stable approval pending |
 
 See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and `docs/M02-ACCEPTANCE.md`.
 
@@ -299,7 +299,7 @@ See [M17 UI/UX and training management](docs/M17-IMPLEMENTATION-STATUS.md) and t
 
 [GitHub Actions run 52137858183](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52137858183) on commit `f0bf8d34999ab445ccbf17a9b29b52ace3d1b72e`: success on first run. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **76 tests, 5366 assertions passed** in 33.106 seconds. Two Node progress-model tests passed. Composer validation, normalized Compose network policy, isolated document worker runtime, Nginx syntax, fresh migration and no-op replay, and deployed Web/API smoke passed. The local headless browser verified live/ready indicators, completed-objective persistence, cancel and confirmed reset, 390px mobile overflow checks, real synthetic catalogue and product detail, and module navigation.
 
-M18 implementation submitted; release publication requires final owner approval. See [installation manual](docs/INSTALLATION.md) and [M18 acceptance](docs/M18-IMPLEMENTATION-STATUS.md).
+M18 candidate CI passed: CI [52162419530](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162419530), implementation commit `f83a5c1e6093a6bc9f2c7f446a164d582280e677`. Both jobs passed; 76 PHPUnit tests / 5366 assertions, two Node tests, deployed browser/API checks and Linux installation from ZIP. Windows PowerShell config passed; full native Windows Docker Desktop validation is outstanding. [Candidate ZIP and checksum](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162419530/artifacts/17996054231). Stable publication requires final owner approval. See [installation manual](docs/INSTALLATION.md) and [M18 acceptance](docs/M18-IMPLEMENTATION-STATUS.md).
 
 ## Technology baseline
 

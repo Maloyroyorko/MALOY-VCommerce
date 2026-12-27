@@ -3,17 +3,23 @@ Credit to: Maloy Roy Orko — Web Security Insights.
 
 | Task | Scope | Status |
 |---|---|---|
-| M18.1 | Docker packaging from committed source | Pending CI |
-| M18.2 | Linux/Kali installer and lifecycle | Pending CI |
-| M18.3 | Windows PowerShell installer | Pending CI; native Docker Desktop manual |
-| M18.4 | Local secrets and safe defaults | Pending CI |
-| M18.5 | Migration, role and catalogue initialization | Pending CI |
-| M18.6 | Start/stop/update/status; backup guidance | Pending CI |
-| M18.7 | Installation and training documentation | Implemented |
-| M18.8 | M01 foundation acceptance review | Pending CI |
-| M18.9 | Full defensive regression and browser acceptance | Pending CI |
-| M18.10 | ZIP archive and SHA-256 | Pending CI |
-| M18.11 | GitHub and milestone tracker | Pending CI |
+| M18.1 | Docker packaging from committed source | Passed |
+| M18.2 | Linux/Kali installer and lifecycle | Passed |
+| M18.3 | Windows PowerShell installer | Configuration/syntax passed; native Docker Desktop manual validation pending |
+| M18.4 | Local secrets and safe defaults | Passed |
+| M18.5 | Migration, role and catalogue initialization | Passed |
+| M18.6 | Start/stop/update/status; backup guidance | Passed |
+| M18.7 | Installation and training documentation | Implemented and package verified |
+| M18.8 | M01 foundation acceptance review | Passed |
+| M18.9 | Full defensive regression and browser acceptance | Passed |
+| M18.10 | ZIP archive and SHA-256 | Passed |
+| M18.11 | GitHub and milestone tracker | Passed |
 | M18.12 | Stable publication | Awaiting explicit owner approval |
 
 Windows native Docker Desktop is not claimed as validated by the Windows configuration-only CI job. No stable tag or release will be published before approval.
+
+## Acceptance evidence (2026-12-28)
+
+CI [52162419530](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162419530), implementation commit `f83a5c1e6093a6bc9f2c7f446a164d582280e677`: both jobs passed. PHPUnit 11.5.58, PHP 8.4.29, 76 tests / 5366 assertions in 39.466 s; two Node progress tests passed. Compose boundary validation, Nginx configuration, isolated worker, deployed Web/API, browser acceptance, ZIP integrity, SHA-256 verification and extracted Linux lifecycle passed. MySQL readiness HTTP 503 during outage and recovery, original logo serving, environment preservation, migration replay and persistent three-product catalogue were verified. Windows PowerShell syntax, configuration generation and preservation passed; full native Docker Desktop runtime has not been tested.
+
+[Verified candidate artifact](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162419530/artifacts/17996054231) (325280 bytes, expires 2027-01-27 Dhaka time). Contains MALOY-VCommerce-1.0.0.zip and SHA256SUMS.txt; CI verified the inner archive checksum. Outer Actions artifact digest: `sha256:1b93b876a93badb430b7e882b5d15f77017d56595d590e750012ef12049a5836`. This archive is tied to the implementation commit above, before this evidence-only tracker update. No stable tag or release has been created. M18 release-candidate acceptance passed on Linux; stable publication is gated by owner review and the outstanding Windows native validation.

@@ -2,9 +2,9 @@
 
 **Project:** MALOY VCommerce 1.0.0  
 **Owner credit:** Maloy Roy Orko – Web Security Insights  
-**Status:** In progress — acceptance not yet fully verified.
+**Status:** Foundation development acceptance passed for the revised defensive application roadmap; see M18 evidence.
 
-## Task register
+## Historical implementation task register (initial environment)
 
 | Task | Scope | Evidence in this repository | Status |
 |---|---|---|---|
@@ -40,12 +40,16 @@
 | Docker build/Compose runtime | NOT RUN | Docker CLI/daemon unavailable |
 | Nginx + PHP-FPM end-to-end | NOT RUN | Docker/Nginx runtime unavailable |
 
-## Verification limitations
+## Historical verification limitations
 
 This execution environment has PHP 8.4.24 CLI, but Composer, PHPUnit and Docker are not installed, and PHP reports no PDO drivers. Therefore MySQL connection, migration execution, PHPUnit, Docker startup and Nginx/PHP-FPM integration remain unverified. The live readiness endpoint correctly fails closed with HTTP 503 rather than claiming database health.
 
-**M01 is not complete.** The source package is ready for execution in a provisioned PHP 8.4 / MySQL 8.4 / Docker environment. Run the commands in `docs/ACCEPTANCE-M01.md` and update this register only with captured results. M02 has now been started. M01 remains open; no milestone completion is claimed.
+**At the time of initial implementation, M01 was not complete.** The source package is ready for execution in a provisioned PHP 8.4 / MySQL 8.4 / Docker environment. Run the commands in `docs/ACCEPTANCE-M01.md` and update this register only with captured results. M02 has now been started. M01 remained open at that time; see the subsequent M18 acceptance below.
 
 ## Subsequent CI verification
 
 [CI run 52104397287](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52104397287) passed Composer validation and 16 PHPUnit tests (68 assertions) on PHP 8.4.29 and MySQL 8.4.13. Identity migration and PDO integration are verified within that suite. Docker/Nginx/PHP-FPM and health endpoint end-to-end acceptance remain open, as does verification of the missing repository branding assets and environment example. Earlier environment limitations above describe the original local execution, not this CI run.
+
+## M18 foundation acceptance (2026-12-28)
+
+CI [52162419530](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52162419530), implementation commit `f83a5c1e6093a6bc9f2c7f446a164d582280e677`: both jobs passed. PHP 8.4.29 / PHPUnit 11.5.58: 76 tests, 5366 assertions, 39.466 seconds. Composer validation, Docker network policy, private document-worker runtime, Nginx syntax, deployed Web/API and browser checks passed. Fresh release ZIP installation applied migrations, subsequent migration runs returned no pending migrations, and MySQL shutdown returned readiness HTTP 503; restarting restored readiness. The original logo was byte-compared with the actual HTTP response; original portrait and documentation are archived. PDO native prepared statements, utf8mb4, exception mode, migration lock and success-only recording, generic HTTP errors and logger redaction were also reviewed in source. Repeated startup and migration replay passed; arbitrary interrupted DDL recovery is not separately established. This closes the practical foundation acceptance for the defensive roadmap, not the original intentionally exploitable application scope. Windows-native Docker Desktop runtime remains a release validation task, not a foundation requirement.
