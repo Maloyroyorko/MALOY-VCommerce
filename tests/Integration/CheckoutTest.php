@@ -15,6 +15,8 @@ use MaloyVCommerce\Controllers\CheckoutController;
 use MaloyVCommerce\Core\Http\{PermissionMiddleware,Request,Response};
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__.'/../Support/ApiResponseAssertions.php';
+
 final class CheckoutTest extends TestCase
 {
     private \PDO $pdo;
@@ -167,6 +169,16 @@ final class CheckoutTest extends TestCase
               $body=file_get_contents('http://'.$host.'/api/v1/'.$path,false,$ctx);$h=http_get_last_response_headers();
               return [(int)explode(' ',$h[0]??'',3)[1],json_decode($body?:'',true),$body,$h];
             };
+            self::assertSame(404,$call('GET','orders/detail?ref='.$ref,$tokenB)[0]);
+            self::assertSame(200,$call('GET','orders/detail?ref='.$ref,$tokenA)[0]);
+            self::assertSame(403,$call('GET','admin/summary',$tokenA)[0]);
+            self::assertSame(403,$call('GET','seller/dashboard',$tokenA)[0]);
+            $address=$this->address($a);
+            self::assertSame(404,$call('DELETE','addresses',$tokenB,['id'=>$address])[0]);
+            self::assertNotEmpty($call('GET','addresses',$tokenA)[1]['addresses']);
+            self::assertSame(422,$call('POST','cart/items',$tokenA,['variant_id'=>$this->variant,'quantity'=>1,'reference_label'=>'Fixture'])[0]);
+            self::assertSame([],$call('GET','cart',$tokenA)[1]['items']);
+            self::assertSame(422,$call('GET','documents?page=1001',$tokenA)[0]);
             self::assertSame(401,$call('GET','documents')[0]);self::assertSame(200,$call('GET','documents',$tokenA)[0]);
             self::assertSame(404,$call('POST','documents/invoice',$tokenA,['order_ref'=>$ref])[0]);
             self::assertSame(415,$call('POST','documents?title=Fixture',$tokenA,['text'=>'note'])[0]);
@@ -175,6 +187,12 @@ final class CheckoutTest extends TestCase
             $content="Private fixture note\nSecond line.";
             [$status,$doc]=$call('POST','documents?title=Fixture%20note',$tokenA,$content,'text/plain');
             self::assertSame(201,$status);self::assertSame(hash('sha256',$content),$doc['sha256']);self::assertSame(strlen($content),(int)$doc['size_bytes']);
+            \MaloyVCommerce\Tests\Support\ApiResponseAssertions::closed('Document',$doc);
+            $keys=array_keys($doc);sort($keys);
+            self::assertSame(['created_at','kind','media_type','public_id','sha256','size_bytes','title'],$keys);
+            self::assertIsInt($doc['size_bytes']);self::assertSame('note',$doc['kind']);
+            self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/',$doc['public_id']);
+            self::assertSame(422,$call('POST','documents/invoice',$tokenA,['order_ref'=>$ref,'reference_label'=>'Fixture'])[0]);
             $id=$doc['public_id'];self::assertSame(404,$call('GET','documents/download?ref='.$id,$tokenB)[0]);
             self::assertSame(404,$call('DELETE','documents',$tokenB,['ref'=>$id])[0]);self::assertSame([],$call('GET','documents',$tokenB)[1]['items']);
             [$status,,$raw,$headers]=$call('GET','documents/download?ref='.$id,$tokenA);self::assertSame(200,$status);self::assertSame($content,$raw);self::assertStringContainsString('content-disposition: attachment',strtolower(implode("\n",$headers)));

@@ -30,6 +30,41 @@ final class ApiContractTest extends TestCase {
    }
   };$visit($spec);
  }
+ public function testVersionedInventoryAndPropertyPolicy():void{
+  $spec=json_decode(file_get_contents(BASE_PATH.'/docs/openapi.json'),true,512,JSON_THROW_ON_ERROR);
+  $inventory=json_decode(file_get_contents(BASE_PATH.'/docs/api-inventory.json'),true,512,JSON_THROW_ON_ERROR);
+  self::assertSame('1',$inventory['version']);
+  $expected=[];
+  foreach($spec['paths'] as $path=>$methods)foreach($methods as $method=>$op){
+   $access=$op['x-permission']??($op['security']===[]?'public':($op['security']===[[],['bearerAuth'=>[]]]?'optional-session':'session'));
+   $expected[strtoupper($method).' '.$path]=$access;
+   if(isset($op['x-permission']))self::assertSame([['bearerAuth'=>[]]],$op['security']);
+  }
+  $actual=[];
+  foreach($inventory['operations'] as $op){
+   $key=$op['method'].' '.$op['path'];
+   self::assertArrayNotHasKey($key,$actual);
+   $actual[$key]=$op['access'];
+  }
+  ksort($actual);ksort($expected);
+  self::assertCount(79,$actual);self::assertSame($expected,$actual);
+  foreach(['profile','addresses','sessions/revoke','cart/items','cart/coupon','wishlist/items','wishlist/move','checkout','orders/pay-test','orders/cancel','documents','documents/invoice'] as $path){
+   foreach($spec['paths']['/api/v1/'.$path] as $op){
+    $schema=$op['requestBody']['content']['application/json']['schema']??null;
+    if($schema!==null)self::assertFalse($schema['additionalProperties']);
+   }
+  }
+  ApiInput::allowFields(['display_name'=>'Fixture'],['display_name']);
+  $this->expectException(\InvalidArgumentException::class);
+  ApiInput::allowFields(['display_name'=>'Fixture','reference_label'=>'Fixture'],['display_name']);
+ }
+ public function testBoundedJsonSizeAndDepth():void{
+  $request=static fn(string $body):Request=>new Request('POST','/api/v1/profile',[],['Content-Type'=>'application/json'],$body);
+  $body=json_encode(['display_name'=>str_repeat('a',64)],JSON_THROW_ON_ERROR);
+  self::assertIsArray(ApiInput::json($request($body),strlen($body)));
+  self::assertSame(413,ApiInput::json($request($body),strlen($body)-1)->status);
+  self::assertSame(400,ApiInput::json($request('{"data":{"x":{"y":"fixture"}}}'),8192,3)->status);
+ }
  public function testJsonAndResponseContract():void{
   $request=static fn(string $body,string $type='application/json'):Request=>new Request('POST','/api/v1/meta',[],['CONTENT-TYPE'=>$type],$body);
   self::assertSame([],ApiInput::json($request('{}')));

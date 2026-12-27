@@ -18,6 +18,14 @@ final class ShoppingController
             if($action==='coupon.clear'){$this->shopping->clearCoupon($user);return Response::json($this->shopping->cart($user));}
             $d=ApiInput::json($r);if($d instanceof Response)return $d;
             if($action==='coupons.save'){$this->shopping->saveCoupon($d,$user);return new Response('',204,['Cache-Control'=>'no-store']);}
+            ApiInput::allowFields($d, match($action){
+                'cart.add','cart.update'=>['variant_id','quantity'],
+                'cart.remove'=>['variant_id'],
+                'wish.add','wish.remove'=>['product_id'],
+                'wish.move'=>['product_id','variant_id','quantity'],
+                'coupon.apply'=>['code'],
+                default=>[],
+            });
             if($action==='coupon.apply'){
                 if(!is_string($d['code']??null))throw new \InvalidArgumentException('Coupon code required.');
                 return $this->shopping->applyCoupon($user,$d['code'])?Response::json($this->shopping->cart($user)):Response::json(['error'=>'Coupon not eligible.'],422);

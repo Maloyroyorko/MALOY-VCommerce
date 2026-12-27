@@ -18,6 +18,7 @@ final class CheckoutController {
             }
             if($action==='pay'&&!$this->testEnabled)return Response::json(['error'=>'Local test payment disabled.'],403);
             $data=ApiInput::json($r);if($data instanceof Response)return $data;
+            ApiInput::allowFields($data,$action==='place'?['address_id','request_key']:['ref']);
             if($action==='place'){
                 if(!is_int($data['address_id']??null)||$data['address_id']<1||!is_string($data['request_key']??null))throw new \InvalidArgumentException('Address and request key required.');
                 return Response::json($this->service->place($user,$data['address_id'],$data['request_key']));

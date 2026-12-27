@@ -20,6 +20,14 @@ final class AccountController
             if ($action === 'profile.clear') { $this->accounts->updateProfile($user, []); return self::empty(); }
             $data = ApiInput::json($request);
             if ($data instanceof Response) return $data;
+            $addressFields = ['label','recipient_name','phone','address_line_1','address_line_2','city','region','postal_code','country_code','is_default'];
+            ApiInput::allowFields($data, match ($action) {
+                'profile.update' => ['display_name','phone','date_of_birth'],
+                'address.create' => $addressFields,
+                'address.update' => ['id', ...$addressFields],
+                'address.delete', 'session.revoke' => ['id'],
+                default => [],
+            });
             if ($action === 'profile.update') { $this->accounts->updateProfile($user, $data); return self::empty(); }
             if ($action === 'address.create') return Response::json(['id' => $this->accounts->saveAddress($user, null, $data)], 201);
             $id = $data['id'] ?? null;

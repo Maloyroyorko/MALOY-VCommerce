@@ -1,0 +1,401 @@
+{
+  "version": "1",
+  "scope": "Commerce REST only; OAuth/OIDC separately documented in M08.",
+  "operations": [
+    {
+      "method": "DELETE",
+      "path": "/api/v1/addresses",
+      "access": "address.own"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/cart/coupon",
+      "access": "shopping.own"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/cart/items",
+      "access": "shopping.own"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/documents",
+      "access": "documents.own"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profile",
+      "access": "profile.own"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/seller/image",
+      "access": "catalogue.manage.own"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/seller/product",
+      "access": "catalogue.manage.own"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/wishlist/items",
+      "access": "shopping.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/addresses",
+      "access": "address.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/audit",
+      "access": "admin.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/catalogue/taxonomy",
+      "access": "catalogue.taxonomy.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/coupons",
+      "access": "shopping.coupons.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/dashboard",
+      "access": "admin.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/inventory",
+      "access": "admin.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/order-lines",
+      "access": "admin.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/orders",
+      "access": "admin.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/shipping",
+      "access": "admin.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/stores",
+      "access": "admin.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/summary",
+      "access": "admin.summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "access": "admin.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/audit",
+      "access": "audit.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/session",
+      "access": "session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cart",
+      "access": "shopping.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalogue/image",
+      "access": "public"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalogue/product",
+      "access": "public"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalogue/products",
+      "access": "public"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalogue/taxonomy",
+      "access": "public"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/documents",
+      "access": "documents.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/documents/download",
+      "access": "documents.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/meta",
+      "access": "public"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders",
+      "access": "checkout.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders/detail",
+      "access": "checkout.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders/invoice",
+      "access": "checkout.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile",
+      "access": "profile.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/seller/dashboard",
+      "access": "seller.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/seller/image",
+      "access": "catalogue.manage.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/seller/inventory",
+      "access": "seller.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/seller/order-lines",
+      "access": "seller.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/seller/product",
+      "access": "catalogue.manage.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/seller/products",
+      "access": "catalogue.manage.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/seller/shipping",
+      "access": "seller.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/seller/store",
+      "access": "seller.manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions",
+      "access": "session.own"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/wishlist",
+      "access": "shopping.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/addresses",
+      "access": "address.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/catalogue/brand",
+      "access": "catalogue.taxonomy.manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/catalogue/category",
+      "access": "catalogue.taxonomy.manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/coupons",
+      "access": "shopping.coupons.manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/fulfilment",
+      "access": "admin.manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/inventory/adjust",
+      "access": "admin.manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/products/archive",
+      "access": "admin.manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/users/action",
+      "access": "admin.manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "access": "optional-session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "access": "session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/password",
+      "access": "session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "access": "public"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/reset/confirm",
+      "access": "public"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/reset/request",
+      "access": "public"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/verify/confirm",
+      "access": "public"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/verify/request",
+      "access": "public"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cart/coupon",
+      "access": "shopping.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cart/items",
+      "access": "shopping.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/checkout",
+      "access": "checkout.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents",
+      "access": "documents.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents/invoice",
+      "access": "checkout.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/orders/cancel",
+      "access": "checkout.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/orders/pay-test",
+      "access": "checkout.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/seller/fulfilment",
+      "access": "seller.manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/seller/image",
+      "access": "catalogue.manage.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/seller/product",
+      "access": "catalogue.manage.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/seller/stock",
+      "access": "catalogue.manage.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/seller/variant",
+      "access": "catalogue.manage.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sessions/revoke",
+      "access": "session.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/wishlist/items",
+      "access": "shopping.own"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/wishlist/move",
+      "access": "shopping.own"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/addresses",
+      "access": "address.own"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/cart/items",
+      "access": "shopping.own"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profile",
+      "access": "profile.own"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/seller/store",
+      "access": "seller.manage"
+    }
+  ]
+}

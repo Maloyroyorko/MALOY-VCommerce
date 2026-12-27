@@ -23,6 +23,7 @@ final class DocumentController {
     return Response::json($this->documents->upload($user,self::field($r->query['title']??null),$r->body),201);
    }
    $d=ApiInput::json($r);if($d instanceof Response)return $d;
+   ApiInput::allowFields($d,$action==='invoice'?['order_ref']:['ref']);
    if($action==='invoice'){
     $invoice=$this->documents->invoice($user,self::field($d['order_ref']??null));
     return $invoice?Response::json($invoice):self::missing();

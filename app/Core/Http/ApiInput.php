@@ -18,6 +18,14 @@ final class ApiInput
         return preg_match('/\ABearer ([0-9a-f]{64})\z/i', self::header($request, 'authorization'), $m) ? $m[1] : '';
     }
 
+    /** Reject unknown fields before dispatching a mutation to its domain service. */
+    public static function allowFields(array $data, array $allowed): void
+    {
+        if (array_diff(array_keys($data), $allowed) !== []) {
+            throw new \InvalidArgumentException('Unexpected request property.');
+        }
+    }
+
     public static function json(Request $request, int $maxBytes=8192, int $depth=8, int $objectStatus=422): array|Response
     {
         if (strtolower(trim(explode(';', self::header($request, 'content-type'), 2)[0])) !== 'application/json')

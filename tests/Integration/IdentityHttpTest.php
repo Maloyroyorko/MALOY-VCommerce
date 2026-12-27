@@ -8,6 +8,8 @@ use MaloyVCommerce\Core\Logging\Logger;
 use MaloyVCommerce\Database\Seeders\RoleSeeder;
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__.'/../Support/ApiResponseAssertions.php';
+
 final class IdentityHttpTest extends TestCase
 {
     public function testRealHttpIdentityWorkflow(): void
@@ -84,6 +86,10 @@ final class IdentityHttpTest extends TestCase
             self::assertSame(204,$call('POST','/api/v1/auth/verify/confirm',['token'=>$verification])[0]);
             [$status,$login] = $call('POST','/api/v1/auth/login',['email'=>$email,'password'=>$password]);
             self::assertSame(200,$status);
+            self::assertSame(['access_token','token_type','expires_in'],array_keys($login));
+            self::assertSame('Bearer',$login['token_type']);
+            self::assertSame(28800,$login['expires_in']);
+            \MaloyVCommerce\Tests\Support\ApiResponseAssertions::closed('Token',$login);
             $token = $login['access_token'];
             self::assertMatchesRegularExpression('/\A[0-9a-f]{64}\z/',$token);
             $q=$pdo->prepare('SELECT id,password_hash FROM users WHERE email=?');$q->execute([$email]);$row=$q->fetch();
@@ -91,6 +97,8 @@ final class IdentityHttpTest extends TestCase
             self::assertNotSame($password,$row['password_hash']);
             $q=$pdo->prepare('SELECT session_token_hash FROM user_sessions WHERE user_id=?');$q->execute([$row['id']]);
             self::assertSame(hash('sha256',$token),$q->fetchColumn());
+            self::assertSame(401,$call('GET','/api/v1/profile',null,'fixture')[0]);
+            self::assertSame(401,$call('GET','/api/v1/profile',null,str_repeat('0',64))[0]);
             self::assertSame(403,$call('GET','/api/v1/admin/dashboard',null,$token)[0]);
             self::assertSame(422,$call('PUT','/api/v1/profile',['display_name'=>123],$token)[0]);
             self::assertSame(401,$call('GET','/api/v1/profile')[0]);
@@ -102,6 +110,12 @@ final class IdentityHttpTest extends TestCase
             self::assertStringContainsString('cache-control: no-store',strtolower(implode("\n",$profileHeaders)));
             self::assertArrayNotHasKey('password_hash',$profile);
             self::assertArrayNotHasKey('session_token_hash',$profile);
+            \MaloyVCommerce\Tests\Support\ApiResponseAssertions::closed('Profile',$profile);
+            self::assertSame(['display_name','phone','date_of_birth'],array_keys($profile));
+            self::assertNull($profile['phone']);self::assertNull($profile['date_of_birth']);
+            self::assertSame(422,$call('PUT','/api/v1/profile',['display_name'=>'Fixture','reference_label'=>'Fixture'],$token)[0]);
+            self::assertSame($profile,$call('GET','/api/v1/profile',null,$token)[1]);
+            self::assertSame(422,$call('GET','/api/v1/catalogue/products?limit=51')[0]);
             $address = ['label'=>'home','recipient_name'=>'HTTP fixture','phone'=>'12345','address_line_1'=>'Test Street','city'=>'Dhaka','country_code'=>'BD','is_default'=>true];
             [$status,$created] = $call('POST','/api/v1/addresses',$address,$token);
             self::assertSame(201,$status);
@@ -133,6 +147,11 @@ final class IdentityHttpTest extends TestCase
             [$status,$login] = $call('POST','/api/v1/auth/login',['email'=>$email,'password'=>'http-final-test-password']);
             self::assertSame(200,$status);
             self::assertSame(204,$call('POST','/api/v1/auth/logout',null,$login['access_token'])[0]);
+            self::assertSame(401,$call('GET','/api/v1/profile',null,$login['access_token'])[0]);
+            [$status,$expiring]=$call('POST','/api/v1/auth/login',['email'=>$email,'password'=>'http-final-test-password']);
+            self::assertSame(200,$status);
+            $pdo->prepare('UPDATE user_sessions SET expires_at=CURRENT_TIMESTAMP-INTERVAL 1 SECOND WHERE session_token_hash=?')->execute([hash('sha256',$expiring['access_token'])]);
+            self::assertSame(401,$call('GET','/api/v1/auth/session',null,$expiring['access_token'])[0]);
         } finally {
             proc_terminate($proc);
             proc_close($proc);

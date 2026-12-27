@@ -21,7 +21,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M08 | OAuth/OIDC | Development acceptance passed |
 | M09 | Document and internal services | Development acceptance passed |
 | M10 | Web security testing | Development acceptance passed |
-| M11 | API security testing | Awaiting approval |
+| M11 | API security testing | Implementation submitted; CI pending |
 | M12 | SSRF security assessment | Planned |
 | M13 | Resource limits and concurrency testing | Planned |
 | M14 | Combined security scenarios | Planned |
@@ -182,6 +182,12 @@ See [M10 implementation](docs/M10-IMPLEMENTATION-STATUS.md) and [OWASP Top 10:20
 | M10.8 | Logging and credential redaction | Passed |
 | M10.9 | Docker and Nginx configuration checks | Compose and nginx syntax passed; deployment review pending |
 | M10.10 | Full defensive regression and CI | 56 tests, 4423 assertions passed |
+
+## M11 task status
+
+See [M11 implementation](docs/M11-IMPLEMENTATION-STATUS.md), [OWASP API coverage](docs/M11-API-SECURITY-COVERAGE.md) and [API inventory](docs/api-inventory.json).
+
+M11 implementation submitted for CI verification; acceptance remains pending. M12 requires approval.
 
 ## Technology baseline
 
