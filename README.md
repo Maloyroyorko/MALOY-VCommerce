@@ -26,8 +26,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M13 | Resource limits and concurrency testing | Development acceptance passed |
 | M14 | Combined security scenarios | Development acceptance passed |
 | M15 | Security regression | Development acceptance passed |
-| M17 | Documentation and lab UX | Implementation submitted; acceptance pending |
-| M18 | Docker, Linux/Windows installers and release | Planned |
+| M17 | Documentation and lab UX | Development acceptance passed |
+| M18 | Docker, Linux/Windows installers and release | Awaiting approval |
 
 See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and `docs/M02-ACCEPTANCE.md`.
 
@@ -275,7 +275,27 @@ See [M15 security regression and acceptance](docs/M15-IMPLEMENTATION-STATUS.md).
 
 [GitHub Actions run 52135960089](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135960089) on commit `1543526c852c14f55ced1d7fe3e7d6aa1cc142f0`: success on first run. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **76 tests, 5366 assertions passed** in 36.336 seconds. Composer validation, normalized Compose policy, isolated document worker runtime and Nginx syntax passed. A new isolated Compose deployment of Nginx/PHP/MySQL passed fresh migrations and a no-op second migration run, then readiness, Web security headers, API version and access contracts, production OIDC disablement and private storage edge checks. No production service was contacted.
 
-M16 was removed from the active roadmap by project-owner decision; milestone numbering is preserved. M17 is submitted; acceptance pending. See [M17 UI/UX and training management](docs/M17-IMPLEMENTATION-STATUS.md) and the [local training guide](docs/TRAINING-GUIDE.md).
+M16 was removed from the active roadmap by project-owner decision; milestone numbering is preserved.
+
+## M17 task status
+See [M17 UI/UX and training management](docs/M17-IMPLEMENTATION-STATUS.md) and the [local training guide](docs/TRAINING-GUIDE.md). Open `/lab.html` for the training dashboard.
+
+| Task | Implementation | Acceptance |
+|---|---|---|
+| M17.1 | Responsive storefront landing page with existing branding | Passed |
+| M17.2 | Shared navigation across application modules | Passed |
+| M17.3 | Local training dashboard | Passed |
+| M17.4 | Eight defensive learning objectives mapped to real application features | Passed |
+| M17.5 | Persistent browser progress and confirmation-protected reset | Passed |
+| M17.6 | Real local liveness and database readiness | Passed |
+| M17.7 | Synthetic catalogue preparation and local operator guide | Passed |
+| M17.8 | Responsive layout and accessible controls | Passed |
+| M17.9 | JavaScript state tests and headless browser acceptance | Passed |
+| M17.10 | Complete repository regression, CI and tracker | Passed |
+
+[GitHub Actions run 52137858183](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52137858183) on commit `f0bf8d34999ab445ccbf17a9b29b52ace3d1b72e`: success on first run. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **76 tests, 5366 assertions passed** in 33.106 seconds. Two Node progress-model tests passed. Composer validation, normalized Compose network policy, isolated document worker runtime, Nginx syntax, fresh migration and no-op replay, and deployed Web/API smoke passed. The local headless browser verified live/ready indicators, completed-objective persistence, cancel and confirmed reset, 390px mobile overflow checks, real synthetic catalogue and product detail, and module navigation.
+
+M18 requires approval.
 
 ## Technology baseline
 
@@ -479,7 +499,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52135960089](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135960089), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 76 tests and 5366 assertions passed; Composer, Compose network policy, isolated document worker runtime, Nginx syntax and fresh deployed Web/API regression passed. Interactive browser, host/IPv6 and full commerce deployment acceptance remain pending.
+Latest development acceptance: [CI run 52137858183](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52137858183), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 76 tests and 5366 assertions passed; two JavaScript tests, deployed browser smoke, Composer, Compose network policy, isolated worker runtime, Nginx syntax and deployed Web/API regression passed. Full interactive protected commerce workflows, host/IPv6 review, independent accessibility review and final distribution acceptance remain pending.
 
 ## Repository map
 
