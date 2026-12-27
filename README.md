@@ -17,7 +17,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M04 | Cart and wishlist | Development acceptance passed |
 | M05 | Checkout and payments | Development acceptance passed |
 | M06 | Seller/admin | Development acceptance passed |
-| M07 | REST API | Awaiting approval |
+| M07 | REST API | Implementation submitted; acceptance pending CI |
 | M08 | OAuth/OIDC | Planned |
 | M09 | Document and internal services | Planned |
 | M10 | Web security testing | Planned |
@@ -112,6 +112,23 @@ See [M06 implementation and acceptance](docs/M06-IMPLEMENTATION-STATUS.md).
 | M06.9 | RBAC and audit | Passed |
 | M06.10 | Full regression | 45 tests, 547 assertions passed |
 
+
+## M07 task status
+
+See [M07 implementation](docs/M07-IMPLEMENTATION-STATUS.md), [OpenAPI contract](docs/openapi.json) and [local collection](docs/MALOY-VCommerce-local.postman_collection.json).
+
+| Task | Scope | Status |
+|---|---|---|
+| M07.1 | Versioned route registry | CI verification pending |
+| M07.2 | Bearer-session authentication | CI verification pending |
+| M07.3 | RBAC and ownership | CI verification pending |
+| M07.4 | JSON validation and request limits | CI verification pending |
+| M07.5 | Consistent errors and request IDs | CI verification pending |
+| M07.6 | Existing commerce endpoints | CI verification pending |
+| M07.7 | Pagination and filters | CI verification pending |
+| M07.8 | OpenAPI documentation | CI verification pending |
+| M07.9 | Local smoke collection | CI verification pending |
+| M07.10 | Regression and acceptance | CI verification pending |
 
 ## Technology baseline
 

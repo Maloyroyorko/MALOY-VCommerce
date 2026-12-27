@@ -6,6 +6,7 @@ final class ApiInput
 {
     public static function header(Request $request, string $name): string
     {
+        $name=strtolower($name);
         foreach ($request->headers as $key => $value) {
             if (strtolower((string) $key) === $name && is_string($value)) return $value;
         }
@@ -17,13 +18,13 @@ final class ApiInput
         return preg_match('/\ABearer ([0-9a-f]{64})\z/i', self::header($request, 'authorization'), $m) ? $m[1] : '';
     }
 
-    public static function json(Request $request): array|Response
+    public static function json(Request $request, int $maxBytes=8192, int $depth=8, int $objectStatus=422): array|Response
     {
         if (strtolower(trim(explode(';', self::header($request, 'content-type'), 2)[0])) !== 'application/json')
             return Response::json(['error' => 'JSON required.'], 415);
-        if (strlen($request->body) > 8192) return Response::json(['error' => 'Body too large.'], 413);
-        try { $value = json_decode($request->body, true, 8, JSON_THROW_ON_ERROR); }
+        if (strlen($request->body) > $maxBytes) return Response::json(['error' => 'Body too large.'], 413);
+        try { $value = json_decode($request->body, true, $depth, JSON_THROW_ON_ERROR); }
         catch (\JsonException) { return Response::json(['error' => 'Invalid JSON.'], 400); }
-        return is_array($value) && !array_is_list($value) ? $value : Response::json(['error' => 'JSON object required.'], 422);
+        return is_array($value) && str_starts_with(ltrim($request->body), '{') ? $value : Response::json(['error' => 'JSON object required.'], $objectStatus);
     }
 }

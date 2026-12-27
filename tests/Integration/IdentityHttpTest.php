@@ -34,7 +34,7 @@ final class IdentityHttpTest extends TestCase
             $body = file_get_contents('http://' . $host . $path,false,$context);
             $responseHeaders = http_get_last_response_headers();
             $status = (int) explode(' ', $responseHeaders[0] ?? '',3)[1];
-            return [$status, json_decode($body ?: '',true), $body];
+            return [$status, json_decode($body ?: '',true), $body, $responseHeaders];
         };
         try {
             $ready = false;
@@ -47,7 +47,20 @@ final class IdentityHttpTest extends TestCase
             self::assertSame(200,$call('GET','/health/live')[0]);
             self::assertSame(200,$call('GET','/health/ready')[0]);
             self::assertSame(200,$call('GET','/account.html')[0]);
-            self::assertSame(404,$call('GET','/api/v1/not-found')[0]);
+            [$status,$meta,,$headers]=$call('GET','/api/v1/meta');
+            self::assertSame(200,$status);self::assertSame('1',$meta['api_version']);
+            $headerText=strtolower(implode("\n",$headers));
+            self::assertStringContainsString('x-api-version: 1',$headerText);
+            self::assertMatchesRegularExpression('/x-request-id: [0-9a-f]{24}/',$headerText);
+            [$status,$missing,,$headers]=$call('GET','/api/v1/not-found');
+            self::assertSame(404,$status);self::assertSame('not_found',$missing['code']);
+            self::assertStringContainsString('x-request-id: '.$missing['request_id'],strtolower(implode("\n",$headers)));
+            [$status,$wrong,,$headers]=$call('POST','/api/v1/meta');
+            self::assertSame(405,$status);self::assertSame('method_not_allowed',$wrong['code']);
+            self::assertStringContainsString('allow: get',strtolower(implode("\n",$headers)));
+            [$status,$denied,,$headers]=$call('GET','/api/v1/profile');
+            self::assertSame(401,$status);self::assertSame('authentication_required',$denied['code']);
+            self::assertStringContainsString('www-authenticate: bearer',strtolower(implode("\n",$headers)));
             self::assertSame(202,$call('POST','/api/v1/auth/register',['email'=>$email,'password'=>$password])[0]);
             self::assertSame(401,$call('POST','/api/v1/auth/login',['email'=>$email,'password'=>$password])[0]);
             self::assertSame(202,$call('POST','/api/v1/auth/verify/request',['email'=>$email])[0]);

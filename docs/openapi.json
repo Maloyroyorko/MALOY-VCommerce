@@ -1,0 +1,885 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MALOY VCommerce REST API",
+    "version": "1.0.0",
+    "description": "Version 1, local development. Opaque bearer sessions; all protected operations require existing server-side authorization. JSON data limits apply. Response models for domain details are extensible. Credit: Maloy Roy Orko – Web Security Insights."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080"
+    }
+  ],
+  "paths": {
+    "/api/v1/meta": {
+      "get": {"operationId":"get_meta","summary":"Application and API version","tags":["meta"],"security":[],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Meta"}}}},"400":{"$ref":"#/components/responses/E400"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/auth/register": {
+      "post": {"operationId":"post_auth_register","summary":"Register a pending customer","tags":["auth"],"security":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"email":{"type":"string","format":"email"},"password":{"type":"string","format":"password","description":"12–72 bytes; non-NUL characters."}},"required":["email","password"],"additionalProperties":true}}}},"responses":{"202":{"description":"Accepted","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Message"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/auth/login": {
+      "post": {"operationId":"post_auth_login","summary":"Sign in to verified account","tags":["auth"],"security":[{},{"bearerAuth":[]}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"email":{"type":"string","format":"email"},"password":{"type":"string","format":"password","description":"12–72 bytes for a new password."}},"required":["email","password"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Token"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/auth/logout": {
+      "post": {"operationId":"post_auth_logout","summary":"Revoke current session","tags":["auth"],"security":[{"bearerAuth":[]}],"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/auth/session": {
+      "get": {"operationId":"get_auth_session","summary":"Current account identifier","tags":["auth"],"security":[{"bearerAuth":[]}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Session"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/auth/password": {
+      "post": {"operationId":"post_auth_password","summary":"Replace password and revoke sessions","tags":["auth"],"security":[{"bearerAuth":[]}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"current_password":{"type":"string","format":"password","description":"12–72 bytes for a new password."},"new_password":{"type":"string","format":"password","description":"12–72 bytes for a new password."}},"required":["current_password","new_password"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/auth/reset/request": {
+      "post": {"operationId":"post_auth_reset_request","summary":"Request local identity message","tags":["auth"],"security":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"email":{"type":"string","format":"email"}},"required":["email"],"additionalProperties":true}}}},"responses":{"202":{"description":"Accepted","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Message"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/auth/reset/confirm": {
+      "post": {"operationId":"post_auth_reset_confirm","summary":"Confirm identity message","tags":["auth"],"security":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"token":{"type":"string","pattern":"^[0-9a-f]{64}$"},"new_password":{"type":"string","format":"password","description":"12–72 bytes for a new password."}},"required":["token","new_password"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/auth/verify/request": {
+      "post": {"operationId":"post_auth_verify_request","summary":"Request local identity message","tags":["auth"],"security":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"email":{"type":"string","format":"email"}},"required":["email"],"additionalProperties":true}}}},"responses":{"202":{"description":"Accepted","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Message"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/auth/verify/confirm": {
+      "post": {"operationId":"post_auth_verify_confirm","summary":"Confirm identity message","tags":["auth"],"security":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"token":{"type":"string","pattern":"^[0-9a-f]{64}$"}},"required":["token"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/profile": {
+      "get": {"operationId":"get_profile","summary":"Read own profile","tags":["profile"],"security":[{"bearerAuth":[]}],"x-permission":"profile.own","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "put": {"operationId":"put_profile","summary":"Replace editable profile fields","tags":["profile"],"security":[{"bearerAuth":[]}],"x-permission":"profile.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"display_name":{"type":"string"},"phone":{"type":"string"},"date_of_birth":{"type":"string","format":"date"}},"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "delete": {"operationId":"delete_profile","summary":"Clear editable profile fields","tags":["profile"],"security":[{"bearerAuth":[]}],"x-permission":"profile.own","responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/addresses": {
+      "get": {"operationId":"get_addresses","summary":"List own addresses","tags":["addresses"],"security":[{"bearerAuth":[]}],"x-permission":"address.own","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Addresses"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "post": {"operationId":"post_addresses","summary":"Create own address","tags":["addresses"],"security":[{"bearerAuth":[]}],"x-permission":"address.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"label":{"type":"string"},"recipient_name":{"type":"string"},"phone":{"type":"string"},"address_line_1":{"type":"string"},"address_line_2":{"type":"string"},"city":{"type":"string"},"region":{"type":"string"},"postal_code":{"type":"string"},"country_code":{"type":"string","minLength":2,"maxLength":2},"is_default":{"type":"boolean"}},"required":["label","recipient_name","phone","address_line_1","city","country_code"],"additionalProperties":true}}}},"responses":{"201":{"description":"Created","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Id"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "put": {"operationId":"put_addresses","summary":"Update own address","tags":["addresses"],"security":[{"bearerAuth":[]}],"x-permission":"address.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"label":{"type":"string"},"recipient_name":{"type":"string"},"phone":{"type":"string"},"address_line_1":{"type":"string"},"address_line_2":{"type":"string"},"city":{"type":"string"},"region":{"type":"string"},"postal_code":{"type":"string"},"country_code":{"type":"string","minLength":2,"maxLength":2},"is_default":{"type":"boolean"}},"required":["id","label","recipient_name","phone","address_line_1","city","country_code"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "delete": {"operationId":"delete_addresses","summary":"Delete own address","tags":["addresses"],"security":[{"bearerAuth":[]}],"x-permission":"address.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/sessions": {
+      "get": {"operationId":"get_sessions","summary":"List own sessions","tags":["sessions"],"security":[{"bearerAuth":[]}],"x-permission":"session.own","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Sessions"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/sessions/revoke": {
+      "post": {"operationId":"post_sessions_revoke","summary":"Revoke one own session","tags":["sessions"],"security":[{"bearerAuth":[]}],"x-permission":"session.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/audit": {
+      "get": {"operationId":"get_audit","summary":"List own audit events","tags":["audit"],"security":[{"bearerAuth":[]}],"x-permission":"audit.own","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Audit"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/summary": {
+      "get": {"operationId":"get_admin_summary","summary":"Administrative summary","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.summary","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/catalogue/products": {
+      "get": {"operationId":"get_catalogue_products","summary":"List catalogue products","tags":["catalogue"],"security":[],"parameters":[{"name":"q","in":"query","required":false,"schema":{"type":"string"}},{"name":"category","in":"query","required":false,"schema":{"type":"integer","minimum":1}},{"name":"brand","in":"query","required":false,"schema":{"type":"integer","minimum":1}},{"name":"min_price","in":"query","required":false,"schema":{"type":"string","pattern":"^[0-9]+(\\.[0-9]{1,2})?$"}},{"name":"max_price","in":"query","required":false,"schema":{"type":"string","pattern":"^[0-9]+(\\.[0-9]{1,2})?$"}},{"name":"in_stock","in":"query","required":false,"schema":{"type":"string","enum":["0","1"]}},{"name":"sort","in":"query","required":false,"schema":{"type":"string","enum":["newest","price_asc","price_desc","title"]}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":50}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ProductList"}}}},"400":{"$ref":"#/components/responses/E400"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/catalogue/product": {
+      "get": {"operationId":"get_catalogue_product","summary":"Product details","tags":["catalogue"],"security":[],"parameters":[{"name":"id","in":"query","required":true,"schema":{"type":"integer","minimum":1}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/catalogue/image": {
+      "get": {"operationId":"get_catalogue_image","summary":"Read product image","tags":["catalogue"],"security":[],"parameters":[{"name":"id","in":"query","required":true,"schema":{"type":"integer","minimum":1}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"image/jpeg":{"schema":{"type":"string","format":"binary"}},"image/png":{"schema":{"type":"string","format":"binary"}}}},"400":{"$ref":"#/components/responses/E400"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/products": {
+      "get": {"operationId":"get_seller_products","summary":"List catalogue products","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.manage.own","parameters":[{"name":"q","in":"query","required":false,"schema":{"type":"string"}},{"name":"category","in":"query","required":false,"schema":{"type":"integer","minimum":1}},{"name":"brand","in":"query","required":false,"schema":{"type":"integer","minimum":1}},{"name":"min_price","in":"query","required":false,"schema":{"type":"string","pattern":"^[0-9]+(\\.[0-9]{1,2})?$"}},{"name":"max_price","in":"query","required":false,"schema":{"type":"string","pattern":"^[0-9]+(\\.[0-9]{1,2})?$"}},{"name":"in_stock","in":"query","required":false,"schema":{"type":"string","enum":["0","1"]}},{"name":"sort","in":"query","required":false,"schema":{"type":"string","enum":["newest","price_asc","price_desc","title"]}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":50}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ProductList"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/product": {
+      "get": {"operationId":"get_seller_product","summary":"Product details","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.manage.own","parameters":[{"name":"id","in":"query","required":true,"schema":{"type":"integer","minimum":1}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "post": {"operationId":"post_seller_product","summary":"Create or update own product","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.manage.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"category_id":{"type":"integer","minimum":1},"brand_id":{"type":["integer","null"],"minimum":1},"sku":{"type":"string"},"slug":{"type":"string"},"title":{"type":"string"},"description":{"type":"string"},"price":{"type":"string","pattern":"^[0-9]+(\\.[0-9]{1,2})?$"},"status":{"type":"string","enum":["draft","active","archived"]}},"required":["category_id","sku","slug","title","description","price"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Id"}}}},"201":{"description":"Created","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Id"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "delete": {"operationId":"delete_seller_product","summary":"Archive own product","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.manage.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/image": {
+      "get": {"operationId":"get_seller_image","summary":"Read product image","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.manage.own","parameters":[{"name":"id","in":"query","required":true,"schema":{"type":"integer","minimum":1}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"image/jpeg":{"schema":{"type":"string","format":"binary"}},"image/png":{"schema":{"type":"string","format":"binary"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "post": {"operationId":"post_seller_image","summary":"Add JPEG or PNG image","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.manage.own","parameters":[{"name":"product_id","in":"query","required":true,"schema":{"type":"integer","minimum":1}}],"requestBody":{"required":true,"content":{"image/jpeg":{"schema":{"type":"string","format":"binary"}},"image/png":{"schema":{"type":"string","format":"binary"}}}},"responses":{"201":{"description":"Created","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Id"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "delete": {"operationId":"delete_seller_image","summary":"Delete own image","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.manage.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"product_id":{"type":"integer","minimum":1},"id":{"type":"integer","minimum":1}},"required":["product_id","id"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/catalogue/taxonomy": {
+      "get": {"operationId":"get_catalogue_taxonomy","summary":"Public categories and brands","tags":["catalogue"],"security":[],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Taxonomy"}}}},"400":{"$ref":"#/components/responses/E400"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/variant": {
+      "post": {"operationId":"post_seller_variant","summary":"Create or update variant","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.manage.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"product_id":{"type":"integer","minimum":1},"sku":{"type":"string"},"label":{"type":"string"},"attributes":{"type":"object","properties":{},"additionalProperties":true},"price_delta":{"type":"string","pattern":"^[0-9]+(\\.[0-9]{1,2})?$"},"active":{"type":"boolean"}},"required":["product_id","sku","label"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Id"}}}},"201":{"description":"Created","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Id"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/stock": {
+      "post": {"operationId":"post_seller_stock","summary":"Set own stock","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.manage.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"product_id":{"type":"integer","minimum":1},"variant_id":{"type":"integer","minimum":1},"quantity":{"type":"integer","minimum":0,"maximum":1000000}},"required":["product_id","variant_id","quantity"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/catalogue/taxonomy": {
+      "get": {"operationId":"get_admin_catalogue_taxonomy","summary":"All taxonomy","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.taxonomy.manage","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Taxonomy"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/catalogue/category": {
+      "post": {"operationId":"post_admin_catalogue_category","summary":"Create or update category","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.taxonomy.manage","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"name":{"type":"string"},"slug":{"type":"string"},"active":{"type":"boolean"}},"required":["name","slug"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Id"}}}},"201":{"description":"Created","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Id"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/catalogue/brand": {
+      "post": {"operationId":"post_admin_catalogue_brand","summary":"Create or update brand","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"catalogue.taxonomy.manage","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"name":{"type":"string"},"slug":{"type":"string"},"active":{"type":"boolean"}},"required":["name","slug"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Id"}}}},"201":{"description":"Created","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Id"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/cart": {
+      "get": {"operationId":"get_cart","summary":"Read own cart","tags":["cart"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.own","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Cart"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/cart/items": {
+      "post": {"operationId":"post_cart_items","summary":"Change own cart items","tags":["cart"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"variant_id":{"type":"integer","minimum":1},"quantity":{"type":"integer","minimum":1,"maximum":99}},"required":["variant_id","quantity"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Cart"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "put": {"operationId":"put_cart_items","summary":"Change own cart items","tags":["cart"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"variant_id":{"type":"integer","minimum":1},"quantity":{"type":"integer","minimum":1,"maximum":99}},"required":["variant_id","quantity"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Cart"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "delete": {"operationId":"delete_cart_items","summary":"Change own cart items","tags":["cart"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"variant_id":{"type":"integer","minimum":1}},"required":["variant_id"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Cart"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/cart/coupon": {
+      "post": {"operationId":"post_cart_coupon","summary":"Apply coupon","tags":["cart"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"}},"required":["code"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Cart"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "delete": {"operationId":"delete_cart_coupon","summary":"Clear coupon","tags":["cart"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.own","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Cart"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/wishlist": {
+      "get": {"operationId":"get_wishlist","summary":"Read own wishlist","tags":["wishlist"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.own","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Items"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/wishlist/items": {
+      "post": {"operationId":"post_wishlist_items","summary":"Change own wishlist","tags":["wishlist"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"product_id":{"type":"integer","minimum":1}},"required":["product_id"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Items"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "delete": {"operationId":"delete_wishlist_items","summary":"Change own wishlist","tags":["wishlist"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"product_id":{"type":"integer","minimum":1}},"required":["product_id"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Items"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/wishlist/move": {
+      "post": {"operationId":"post_wishlist_move","summary":"Move wishlist item to cart","tags":["wishlist"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"product_id":{"type":"integer","minimum":1},"variant_id":{"type":"integer","minimum":1},"quantity":{"type":"integer","minimum":1,"maximum":99}},"required":["product_id","variant_id","quantity"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Cart"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/coupons": {
+      "get": {"operationId":"get_admin_coupons","summary":"List coupons","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.coupons.manage","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Items"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "post": {"operationId":"post_admin_coupons","summary":"Save coupon","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"shopping.coupons.manage","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"kind":{"enum":["fixed","percent"]},"amount_minor":{"type":"integer","minimum":1},"minimum_minor":{"type":"integer","minimum":0},"maximum_discount_minor":{"type":["integer","null"],"minimum":0},"active":{"type":"boolean"},"starts_at":{"type":["string","null"]},"ends_at":{"type":["string","null"]}},"required":["code","kind","amount_minor"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/orders": {
+      "get": {"operationId":"get_orders","summary":"Own order history","tags":["orders"],"security":[{"bearerAuth":[]}],"x-permission":"checkout.own","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/OrderHistory"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/orders/detail": {
+      "get": {"operationId":"get_orders_detail","summary":"Read own detail","tags":["orders"],"security":[{"bearerAuth":[]}],"x-permission":"checkout.own","parameters":[{"name":"ref","in":"query","required":true,"schema":{"type":"string","pattern":"^[0-9a-f]{32}$"}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/orders/invoice": {
+      "get": {"operationId":"get_orders_invoice","summary":"Read own invoice","tags":["orders"],"security":[{"bearerAuth":[]}],"x-permission":"checkout.own","parameters":[{"name":"ref","in":"query","required":true,"schema":{"type":"string","pattern":"^[0-9a-f]{32}$"}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/checkout": {
+      "post": {"operationId":"post_checkout","summary":"Place order with idempotency key","tags":["checkout"],"security":[{"bearerAuth":[]}],"x-permission":"checkout.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"address_id":{"type":"integer","minimum":1},"request_key":{"type":"string","pattern":"^[0-9a-f]{32}$"}},"required":["address_id","request_key"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/orders/pay-test": {
+      "post": {"operationId":"post_orders_pay_test","summary":"Settle local test order (explicitly enabled only)","tags":["orders"],"security":[{"bearerAuth":[]}],"x-permission":"checkout.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"ref":{"type":"string","pattern":"^[0-9a-f]{32}$"}},"required":["ref"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/orders/cancel": {
+      "post": {"operationId":"post_orders_cancel","summary":"Cancel own order","tags":["orders"],"security":[{"bearerAuth":[]}],"x-permission":"checkout.own","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"ref":{"type":"string","pattern":"^[0-9a-f]{32}$"}},"required":["ref"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/dashboard": {
+      "get": {"operationId":"get_seller_dashboard","summary":"Read dashboard metrics","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"seller.manage","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/inventory": {
+      "get": {"operationId":"get_seller_inventory","summary":"List inventory","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"seller.manage","parameters":[{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PagedItems"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/order-lines": {
+      "get": {"operationId":"get_seller_order_lines","summary":"List order-lines","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"seller.manage","parameters":[{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PagedItems"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/shipping": {
+      "get": {"operationId":"get_seller_shipping","summary":"Read authorized shipping snapshot","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"seller.manage","parameters":[{"name":"line","in":"query","required":true,"schema":{"type":"integer","minimum":1}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Shipping"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/fulfilment": {
+      "post": {"operationId":"post_seller_fulfilment","summary":"Advance authorized fulfilment","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"seller.manage","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"line_id":{"type":"integer","minimum":1},"status":{"enum":["processing","shipped","delivered"]}},"required":["line_id","status"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Fulfilment"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {"operationId":"get_admin_dashboard","summary":"Read dashboard metrics","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/inventory": {
+      "get": {"operationId":"get_admin_inventory","summary":"List inventory","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","parameters":[{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PagedItems"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/order-lines": {
+      "get": {"operationId":"get_admin_order_lines","summary":"List order-lines","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","parameters":[{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PagedItems"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/users": {
+      "get": {"operationId":"get_admin_users","summary":"List users","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","parameters":[{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PagedItems"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/stores": {
+      "get": {"operationId":"get_admin_stores","summary":"List stores","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","parameters":[{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PagedItems"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/audit": {
+      "get": {"operationId":"get_admin_audit","summary":"List audit","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","parameters":[{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PagedItems"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/orders": {
+      "get": {"operationId":"get_admin_orders","summary":"List orders","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","parameters":[{"name":"page","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PagedItems"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/shipping": {
+      "get": {"operationId":"get_admin_shipping","summary":"Read authorized shipping snapshot","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","parameters":[{"name":"line","in":"query","required":true,"schema":{"type":"integer","minimum":1}}],"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Shipping"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/fulfilment": {
+      "post": {"operationId":"post_admin_fulfilment","summary":"Advance authorized fulfilment","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"line_id":{"type":"integer","minimum":1},"status":{"enum":["processing","shipped","delivered"]}},"required":["line_id","status"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Fulfilment"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/seller/store": {
+      "get": {"operationId":"get_seller_store","summary":"Read own store","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"seller.manage","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}},
+      "put": {"operationId":"put_seller_store","summary":"Update own store","tags":["seller"],"security":[{"bearerAuth":[]}],"x-permission":"seller.manage","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"name":{"type":"string"},"slug":{"type":"string"},"description":{"type":"string"}},"required":["name","slug"],"additionalProperties":true}}}},"responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Object"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/users/action": {
+      "post": {"operationId":"post_admin_users_action","summary":"Manage account permissions or sessions","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"user_id":{"type":"integer","minimum":1},"action":{"enum":["approve_seller","revoke_seller","revoke_sessions"]}},"required":["user_id","action"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/inventory/adjust": {
+      "post": {"operationId":"post_admin_inventory_adjust","summary":"Adjust stock","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"variant_id":{"type":"integer","minimum":1},"quantity":{"type":"integer","minimum":0,"maximum":1000000}},"required":["variant_id","quantity"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/admin/products/archive": {
+      "post": {"operationId":"post_admin_products_archive","summary":"Archive product","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"product_id":{"type":"integer","minimum":1}},"required":["product_id"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Opaque session token"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "code",
+          "request_id"
+        ],
+        "additionalProperties": true
+      },
+      "Object": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      },
+      "Items": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": true
+      },
+      "PagedItems": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "items",
+          "page"
+        ],
+        "additionalProperties": true
+      },
+      "ProductList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "limit",
+          "total"
+        ],
+        "additionalProperties": true
+      },
+      "Id": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": true
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "additionalProperties": true
+      },
+      "Token": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "token_type": {
+            "const": "Bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in"
+        ],
+        "additionalProperties": true
+      },
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "api_version": {
+            "const": "1"
+          },
+          "release": {
+            "type": "string"
+          },
+          "currency": {
+            "const": "BDT"
+          }
+        },
+        "required": [
+          "name",
+          "api_version",
+          "release",
+          "currency"
+        ],
+        "additionalProperties": true
+      },
+      "Taxonomy": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "brands": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "categories",
+          "brands"
+        ],
+        "additionalProperties": true
+      },
+      "Cart": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "currency": {
+            "const": "BDT"
+          },
+          "subtotal": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,2})?$"
+          },
+          "discount": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,2})?$"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,2})?$"
+          },
+          "coupon": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "currency",
+          "subtotal",
+          "discount",
+          "total",
+          "coupon",
+          "valid"
+        ],
+        "additionalProperties": true
+      },
+      "Addresses": {
+        "type": "object",
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "addresses"
+        ],
+        "additionalProperties": true
+      },
+      "Sessions": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "sessions"
+        ],
+        "additionalProperties": true
+      },
+      "Audit": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "additionalProperties": true
+      },
+      "OrderHistory": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "test_payments_enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "test_payments_enabled"
+        ],
+        "additionalProperties": true
+      },
+      "Shipping": {
+        "type": "object",
+        "properties": {
+          "shipping_address": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "shipping_address"
+        ],
+        "additionalProperties": true
+      },
+      "Fulfilment": {
+        "type": "object",
+        "properties": {
+          "line_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fulfilment_status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "fulfilment_status"
+        ],
+        "additionalProperties": true
+      },
+      "Store": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "store"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "Bad request",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "Authentication required",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "Forbidden",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "Not found",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E405": {
+        "description": "Method not allowed",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "Allow": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "Conflict",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E413": {
+        "description": "Request too large",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E415": {
+        "description": "Unsupported content type",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E422": {
+        "description": "Validation failed",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E500": {
+        "description": "Internal error",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "info": {
+    "name": "MALOY VCommerce v1 local smoke tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Read-only local smoke checks. No credentials or external destinations."
+  },
+  "item": [
+    {
+      "name": "Application metadata",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/meta"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"API version\", function () { pm.expect(pm.response.headers.get(\"X-API-Version\")).to.equal(\"1\"); });",
+              "pm.test(\"JSON response\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public taxonomy",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/catalogue/taxonomy"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"API version\", function () { pm.expect(pm.response.headers.get(\"X-API-Version\")).to.equal(\"1\"); });",
+              "pm.test(\"JSON response\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public catalogue",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/catalogue/products?page=1&limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"API version\", function () { pm.expect(pm.response.headers.get(\"X-API-Version\")).to.equal(\"1\"); });",
+              "pm.test(\"JSON response\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
