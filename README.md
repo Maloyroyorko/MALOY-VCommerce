@@ -4,18 +4,36 @@
 
 > Credit to: **Maloy Roy Orko – Web Security Insights**
 
-MALOY VCommerce is planned as a real multi-role e-commerce application (customer, seller and administrator) with persistent commerce workflows, a versioned REST API, a local OAuth 2.0 / OIDC provider and isolated security research services. The future vulnerable and patched profiles must exercise actual application code and persistent records; they must not use mock endpoints or hardcoded exploit results.
+MALOY VCommerce is a multi-role commerce application under active development, designed around persistent customer, seller and administrator workflows, a versioned REST API, a local OAuth 2.0 / OIDC provider and isolated security research services. Future vulnerable and patched profiles must exercise real application code and persistent records, not mock endpoints or hardcoded exploit results.
 
-## Current milestone
+## Milestone status
 
-**M01 — Project Foundation: implementation started; not accepted yet.**
+| Number | Milestone | Status |
+|---|---|---|
+| M00 | Architecture and specification | Defined |
+| M01 | Project foundation | Acceptance pending |
+| M02 | Authentication and user management | In progress |
+| M03 | Product catalogue | Not started |
+| M04 | Cart and wishlist | Not started |
+| M05 | Checkout and payments | Not started |
+| M06–M18 | API, seller/admin, identity provider, security labs, regression and release | Planned |
 
-M01 establishes PHP bootstrap, environment configuration, PDO/MySQL access, migrations, routing, error handling, structured logging, health checks, PHPUnit tests, Docker-compatible deployment configuration and WSI branding. It does not yet implement product, cart, checkout, identity-provider or vulnerability functionality.
+See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and `docs/M02-ACCEPTANCE.md`.
 
-See:
-- `docs/M01-IMPLEMENTATION-STATUS.md`
-- `docs/ACCEPTANCE-M01.md`
-- `docs/ARCHITECTURE-ROADMAP.md`
+## M02 task status
+
+| Task | Scope | Status |
+|---|---|---|
+| M02.1 | Identity schema and role seeding | Implemented; DB verification pending |
+| M02.2 | Registration and duplicate-account protection | Implemented; DB verification pending |
+| M02.3 | Login/logout and session rotation | Pending |
+| M02.4 | Password management | Pending |
+| M02.5 | Password reset | Pending |
+| M02.6 | Email verification | Pending |
+| M02.7 | Profile and address management | Pending |
+| M02.8 | RBAC and permission middleware | Pending |
+| M02.9 | Session management and audit events | Pending |
+| M02.10 | Security and integration regression | Pending |
 
 ## Technology baseline
 
@@ -28,9 +46,7 @@ See:
 
 ## Requirements
 
-- Docker Engine and Docker Compose plugin, or PHP 8.4 + Composer 2 + MySQL 8.4.
-- A unique application key and database credentials.
-- Do not reuse production credentials in the lab.
+Docker Engine and Docker Compose plugin, or PHP 8.4 + Composer 2 + MySQL 8.4. Configure unique application and database secrets; never reuse production credentials in the lab.
 
 ## Docker setup
 
@@ -38,16 +54,15 @@ See:
 cp .env.example .env
 ```
 
-Edit `.env` and set a unique `APP_KEY`, `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD`. Then:
+Set a unique `APP_KEY`, `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD`, then:
 
 ```bash
 docker compose up -d --build
 docker compose exec app php bin/migrate.php
+docker compose exec app php bin/seed-roles.php
 ```
 
 Open `http://127.0.0.1:8080`.
-
-Health checks:
 
 ```bash
 curl -i http://127.0.0.1:8080/health/live
@@ -61,10 +76,27 @@ Only Nginx is published to the host, bound to loopback. MySQL remains on the pri
 ```bash
 cp .env.example .env
 composer install
+php bin/migrate.php
+php bin/seed-roles.php
 php -S 127.0.0.1:8080 -t public
 ```
 
 The built-in PHP server is for development only, not production deployment.
+
+## Registration API (M02.2)
+
+`POST /api/v1/auth/register`
+
+Content type: `application/json`
+
+```json
+{
+  "email": "customer@example.com",
+  "password": "a-long-unique-password"
+}
+```
+
+Passwords must be 12–72 bytes. New accounts are pending until the email-verification workflow is implemented in M02.6. The endpoint returns a generic accepted response for both new and already-registered addresses to reduce account enumeration. It does not create a seller or administrator account.
 
 ## Tests
 
@@ -73,12 +105,12 @@ composer validate --strict
 vendor/bin/phpunit
 ```
 
-The MySQL integration test is skipped unless `DB_INTEGRATION_TESTS=1` and a disposable database are configured.
+For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
 ## Repository map
 
 ```text
-app/                  Application core, controllers, database, HTTP, logging
+app/                  Application core, controllers, services, database, HTTP
 bootstrap/            Autoload and bootstrap helpers
 bin/                  CLI commands
 database/migrations/  Versioned schema migrations
@@ -89,21 +121,9 @@ tests/                PHPUnit unit and integration tests
 storage/              Private runtime logs/cache/files
 ```
 
-## M02 — Authentication & User Management
-
-**Started.** M02.1 source implementation has been prepared locally: identity/profile/address/session/reset/verification schema migration, idempotent role seeder, and MySQL integration tests. M02.1 database acceptance remains pending.
-
-See `docs/M02-IMPLEMENTATION-STATUS.md` and `docs/M02-ACCEPTANCE.md`.
-
-## Future scope preservation
-
-M02–M18 remain planned: authentication/RBAC, catalogue, cart, checkout/payments, seller/admin portals, REST API, OAuth 2.0/OIDC, private documents/internal services, Web and API vulnerability cases, isolated SSRF, bounded DoS/concurrency, exploitation chains, security regression, patched counterpart, lab documentation and Docker/Linux/Windows release installers.
-
-No feature is considered implemented until its real workflow, tests and evidence exist.
-
 ## Security and safety
 
-The M01 foundation does not expose a vulnerable mode. Future intentionally vulnerable features must run in an isolated local lab, with bounded resource consumption and no public exposure of internal services. Do not deploy a vulnerable profile to the public internet.
+The foundation does not expose a vulnerable mode. Future intentionally vulnerable features must run in an isolated local lab with bounded resource consumption and no public exposure of internal services. Do not deploy a vulnerable profile to the public internet.
 
 ## License
 
