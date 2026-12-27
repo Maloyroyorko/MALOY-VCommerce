@@ -21,8 +21,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M08 | OAuth/OIDC | Development acceptance passed |
 | M09 | Document and internal services | Development acceptance passed |
 | M10 | Web security testing | Development acceptance passed |
-| M11 | API security testing | Implementation submitted; CI pending |
-| M12 | SSRF security assessment | Planned |
+| M11 | API security testing | Development acceptance passed |
+| M12 | SSRF security assessment | Awaiting approval |
 | M13 | Resource limits and concurrency testing | Planned |
 | M14 | Combined security scenarios | Planned |
 | M15 | Security regression | Planned |
@@ -187,7 +187,22 @@ See [M10 implementation](docs/M10-IMPLEMENTATION-STATUS.md) and [OWASP Top 10:20
 
 See [M11 implementation](docs/M11-IMPLEMENTATION-STATUS.md), [OWASP API coverage](docs/M11-API-SECURITY-COVERAGE.md) and [API inventory](docs/api-inventory.json).
 
-M11 implementation submitted for CI verification; acceptance remains pending. M12 requires approval.
+| Task | Scope | Status |
+|---|---|---|
+| M11.1 | OWASP API 2023 control matrix | Mapped; gaps documented |
+| M11.2 | Object-level authorization | Passed |
+| M11.3 | Function-level authorization | Passed |
+| M11.4 | Property authorization | Selected mutation allowlists passed |
+| M11.5 | Token validation | Passed |
+| M11.6 | Request schema and limits | Selected DTO and boundary checks passed |
+| M11.7 | Response schema | Selected closed-model checks passed |
+| M11.8 | API inventory | 79 operations; contract parity passed |
+| M11.9 | Bounded resource and business rules | Local boundaries passed; operational review pending |
+| M11.10 | Full regression and CI | 58 tests, 4674 assertions passed |
+
+CI [run 52131164168](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52131164168), implementation commit `de450212467a8e6927cf4eb307005cd11da5744e`: PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **58 tests, 4674 assertions passed** in 24.119 seconds. Composer validation, Docker Compose configuration and isolated Nginx syntax also passed. Initial run 52130912587 failed two legacy cart expectations; the correction verifies rejection of unexpected properties, unchanged state and valid price calculation.
+
+M12 requires approval.
 
 ## Technology baseline
 
@@ -391,7 +406,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52130131673](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52130131673), PHP 8.4.29, MySQL 8.4 service, PHPUnit 11.5.58. All 56 tests and 4423 assertions passed; Compose configuration and isolated Nginx syntax passed. Interactive browser and full deployment acceptance remain pending.
+Latest development acceptance: [CI run 52131164168](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52131164168), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 58 tests and 4674 assertions passed; Composer, Compose configuration and isolated Nginx syntax passed. Interactive browser and full deployment acceptance remain pending.
 
 ## Repository map
 
