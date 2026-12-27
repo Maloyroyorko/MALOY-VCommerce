@@ -12,11 +12,23 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 |---|---|---|
 | M00 | Architecture and specification | Defined |
 | M01 | Project foundation | Acceptance pending |
-| M02 | Authentication and user management | In progress |
+| M02 | Authentication and user management | Development acceptance passed |
 | M03 | Product catalogue | Not started |
 | M04 | Cart and wishlist | Not started |
 | M05 | Checkout and payments | Not started |
-| M06–M18 | API, seller/admin, identity provider, security labs, regression and release | Planned |
+| M06 | Seller/admin | Planned |
+| M07 | REST API | Planned |
+| M08 | OAuth/OIDC | Planned |
+| M09 | Document and internal services | Planned |
+| M10 | Web security testing | Planned |
+| M11 | API security testing | Planned |
+| M12 | SSRF security assessment | Planned |
+| M13 | Resource limits and concurrency testing | Planned |
+| M14 | Combined security scenarios | Planned |
+| M15 | Security regression | Planned |
+| M16 | Patched application | Planned |
+| M17 | Documentation and lab UX | Planned |
+| M18 | Docker, Linux/Windows installers and release | Planned |
 
 See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and `docs/M02-ACCEPTANCE.md`.
 
@@ -26,14 +38,14 @@ See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and
 |---|---|---|
 | M02.1 | Identity schema and role seeding | Implemented; CI passed |
 | M02.2 | Registration and duplicate-account protection | Implemented; CI passed |
-| M02.3 | Login/logout and session rotation | API integration tests passed; HTTP acceptance pending |
-| M02.4 | Password management | API integration tests passed; HTTP acceptance pending |
-| M02.5 | Password reset | Implemented; CI pending |
-| M02.6 | Email verification | Implemented; CI pending |
-| M02.7 | Profile and address management | Implemented; CI pending |
-| M02.8 | RBAC and permission middleware | Implemented; CI pending |
-| M02.9 | Session management and audit events | Implemented; CI pending |
-| M02.10 | Security and integration regression | Tests added; CI pending |
+| M02.3 | Login/logout and session rotation | Integration and loopback HTTP tests passed |
+| M02.4 | Password management | Integration and loopback HTTP tests passed |
+| M02.5 | Password reset | Implemented; CI passed |
+| M02.6 | Email verification | Implemented; CI passed |
+| M02.7 | Profile and address management | Implemented; CI passed |
+| M02.8 | RBAC and permission middleware | Implemented; CI passed |
+| M02.9 | Session management and audit events | Implemented; CI passed |
+| M02.10 | Security and integration regression | 27 tests, 235 assertions passed |
 
 ## Technology baseline
 
@@ -137,6 +149,8 @@ vendor/bin/phpunit
 ```
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
+
+Latest development acceptance: [CI run 52106451721](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52106451721), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 27 tests and 235 assertions passed. Real loopback PHP HTTP workflows passed; interactive browser execution, Docker/Nginx/PHP-FPM deployment and independent security review are not yet verified. M01 deployment acceptance remains open.
 
 ## Repository map
 
