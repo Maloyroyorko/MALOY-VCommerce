@@ -178,7 +178,7 @@ final class CheckoutTest extends TestCase
         $socket=stream_socket_server('tcp://127.0.0.1:0',$errno,$errstr);self::assertIsResource($socket);
         $host=stream_socket_get_name($socket,false);fclose($socket);$issuer='http://'.$host;
         $key=BASE_PATH.'/storage/private/oidc-signing.pem';$keyCreated=!is_file($key);
-        if($keyCreated)\MaloyVCommerce\Services\Oidc\SigningKey::create($key);
+        if($keyCreated){if(!is_dir(dirname($key)))self::assertTrue(mkdir(dirname($key),0700,true));\MaloyVCommerce\Services\Oidc\SigningKey::create($key);}
         $env=['APP_ENV'=>'test','OIDC_ENABLED'=>'true','OIDC_ISSUER'=>$issuer,'DOCUMENT_RENDERER'=>'local','CHECKOUT_TEST_PAYMENTS'=>'true','LOG_LEVEL'=>'info'];$before=[];
         foreach($env as $k=>$v){$before[$k]=getenv($k);putenv($k.'='.$v);}
         $appLog=BASE_PATH.'/storage/logs/app.log';clearstatcache(true,$appLog);$offset=is_file($appLog)?filesize($appLog):0;
