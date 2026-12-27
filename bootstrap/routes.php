@@ -163,5 +163,26 @@ foreach ([
   }catch(\Throwable $e){error_log('OIDC request failed: '.$e::class);return Response::json(['error'=>'server_error'],503);}
  });
 }
+foreach([
+ ['GET','/api/v1/documents','documents.own','list'],
+ ['POST','/api/v1/documents','documents.own','upload'],
+ ['DELETE','/api/v1/documents','documents.own','delete'],
+ ['GET','/api/v1/documents/download','documents.own','download'],
+ ['POST','/api/v1/documents/invoice','checkout.own','invoice']
+] as [$method,$path,$permission,$action]){
+ $router->add($method,$path,static function(Request $r)use($database,$config,$permission,$action):Response{
+  $pdo=$database->connection();
+  $middleware=new \MaloyVCommerce\Core\Http\PermissionMiddleware(new SessionService($pdo),new \MaloyVCommerce\Services\Auth\PermissionService($pdo));
+  return $middleware->handle($r,$permission,static function(Request $req,int $user)use($pdo,$config,$action):Response{
+   $renderer=null;
+   if($action==='invoice'){
+    $mode=$config->get('documents.renderer','local');
+    if($mode==='worker')$renderer=static fn(array $lines):string=>(new \MaloyVCommerce\Services\Documents\WorkerClient((string)$config->get('documents.service_token')))->render($lines);
+    elseif($mode!=='local')return Response::json(['error'=>'Document renderer unavailable.'],503);
+   }
+   return (new \MaloyVCommerce\Controllers\DocumentController(new \MaloyVCommerce\Services\Documents\DocumentService($pdo,$renderer)))->handle($req,$user,$action);
+  });
+ });
+}
     return $router;
 };

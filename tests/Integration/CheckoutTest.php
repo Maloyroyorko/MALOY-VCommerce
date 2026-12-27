@@ -147,4 +147,45 @@ final class CheckoutTest extends TestCase
             self::assertSame(0,(int)$this->stock()['reserved_quantity']);
         }finally{foreach($workers as [$p,$pipes]){proc_terminate($p);fclose($pipes[1]);fclose($pipes[2]);proc_close($p);}}
     }
+
+    public function testPrivateDocumentsAndPaidInvoiceOverHttp():void{
+        [$a,$emailA]=$this->account();[$b,$emailB]=$this->account();
+        $session=new SessionService($this->pdo);$tokenA=$session->login($emailA,self::PASSWORD);$tokenB=$session->login($emailB,self::PASSWORD);
+        self::assertIsString($tokenA);self::assertIsString($tokenB);
+        $order=$this->create($a);$ref=$order['public_id'];
+        $socket=stream_socket_server('tcp://127.0.0.1:0',$errno,$errstr);self::assertIsResource($socket);$host=stream_socket_get_name($socket,false);fclose($socket);
+        $old=getenv('DOCUMENT_RENDERER');putenv('DOCUMENT_RENDERER=local');$log=tempnam(sys_get_temp_dir(),'document-http-');
+        $proc=proc_open([PHP_BINARY,'-S',$host,'-t',BASE_PATH.'/public'],[0=>['pipe','r'],1=>['file',$log,'a'],2=>['file',$log,'a']],$pipes,BASE_PATH);
+        putenv($old===false?'DOCUMENT_RENDERER':'DOCUMENT_RENDERER='.$old);
+        try{
+            self::assertIsResource($proc);fclose($pipes[0]);$ready=false;
+            for($i=0;$i<50;$i++){$s=@stream_socket_client('tcp://'.$host,$errno,$errstr,0.1);if(is_resource($s)){fclose($s);$ready=true;break;}usleep(100000);}self::assertTrue($ready);
+            $call=static function(string $method,string $path,?string $token=null,mixed $data=null,string $type='application/json')use($host):array{
+              $headers='Content-Type: '.$type."\r\n";if($token!==null)$headers.='Authorization: Bearer '.$token."\r\n";
+              $body=$data===null?'':($type==='application/json'?json_encode($data,JSON_THROW_ON_ERROR):$data);
+              $ctx=stream_context_create(['http'=>['method'=>$method,'header'=>$headers,'content'=>$body,'ignore_errors'=>true,'timeout'=>10,'follow_location'=>0]]);
+              $body=file_get_contents('http://'.$host.'/api/v1/'.$path,false,$ctx);$h=http_get_last_response_headers();
+              return [(int)explode(' ',$h[0]??'',3)[1],json_decode($body?:'',true),$body,$h];
+            };
+            self::assertSame(401,$call('GET','documents')[0]);self::assertSame(200,$call('GET','documents',$tokenA)[0]);
+            self::assertSame(404,$call('POST','documents/invoice',$tokenA,['order_ref'=>$ref])[0]);
+            self::assertSame(415,$call('POST','documents?title=Fixture',$tokenA,['text'=>'note'])[0]);
+            $content="Private fixture note\nSecond line.";
+            [$status,$doc]=$call('POST','documents?title=Fixture%20note',$tokenA,$content,'text/plain');
+            self::assertSame(201,$status);self::assertSame(hash('sha256',$content),$doc['sha256']);self::assertSame(strlen($content),(int)$doc['size_bytes']);
+            $id=$doc['public_id'];self::assertSame(404,$call('GET','documents/download?ref='.$id,$tokenB)[0]);
+            self::assertSame(404,$call('DELETE','documents',$tokenB,['ref'=>$id])[0]);self::assertSame([],$call('GET','documents',$tokenB)[1]['items']);
+            [$status,,$raw,$headers]=$call('GET','documents/download?ref='.$id,$tokenA);self::assertSame(200,$status);self::assertSame($content,$raw);self::assertStringContainsString('content-disposition: attachment',strtolower(implode("\n",$headers)));
+            self::assertSame(413,$call('POST','documents?title=Large',$tokenA,str_repeat('a',262145),'text/plain')[0]);
+            self::assertSame('paid',$this->checkout->settle($a,$ref,'pay')['status']);
+            self::assertSame(404,$call('POST','documents/invoice',$tokenB,['order_ref'=>$ref])[0]);
+            [$status,$invoice]=$call('POST','documents/invoice',$tokenA,['order_ref'=>$ref]);self::assertSame(200,$status);self::assertSame('application/pdf',$invoice['media_type']);
+            self::assertSame($invoice,$call('POST','documents/invoice',$tokenA,['order_ref'=>$ref])[1]);
+            [$status,,$pdf,$headers]=$call('GET','documents/download?ref='.$invoice['public_id'],$tokenA);self::assertSame(200,$status);self::assertStringStartsWith('%PDF-1.4',$pdf);self::assertStringContainsString('Total paid BDT 20.30',$pdf);self::assertSame($invoice['sha256'],hash('sha256',$pdf));
+            self::assertSame(404,$call('DELETE','documents',$tokenA,['ref'=>$invoice['public_id']])[0]);
+            self::assertSame(204,$call('DELETE','documents',$tokenA,['ref'=>$id])[0]);self::assertSame(404,$call('GET','documents/download?ref='.$id,$tokenA)[0]);
+            self::assertCount(1,$call('GET','documents',$tokenA)[1]['items']);
+            $q=$this->pdo->prepare("SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=? AND object_type='document' AND action IN ('document.uploaded','document.downloaded','document.invoice_created','document.deleted')");$q->execute([$a]);self::assertSame(5,(int)$q->fetchColumn());
+        }finally{if(is_resource($proc)){proc_terminate($proc);proc_close($proc);}if(is_file($log))unlink($log);}
+    }
 }

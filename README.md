@@ -19,7 +19,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M06 | Seller/admin | Development acceptance passed |
 | M07 | REST API | Development acceptance passed |
 | M08 | OAuth/OIDC | Development acceptance passed |
-| M09 | Document and internal services | Awaiting approval |
+| M09 | Document and internal services | Implementation submitted; CI pending |
 | M10 | Web security testing | Planned |
 | M11 | API security testing | Planned |
 | M12 | SSRF security assessment | Planned |
@@ -148,6 +148,23 @@ See [M08 implementation and local setup](docs/M08-IMPLEMENTATION-STATUS.md).
 | M08.8 | Local browser demo and claim verification | Implemented; JS syntax and HTTP tests passed; interactive review pending |
 | M08.9 | Grant revocation and audit | Passed |
 | M08.10 | Integration and regression testing | 49 tests, 4081 assertions passed |
+
+## M09 task status
+
+See [M09 implementation and setup](docs/M09-IMPLEMENTATION-STATUS.md).
+
+| Task | Scope | Status |
+|---|---|---|
+| M09.1 | Persistent document schema and ownership | CI pending |
+| M09.2 | Controlled UTF-8 upload and quota | CI pending |
+| M09.3 | Private storage and checksums | CI pending |
+| M09.4 | Authorized download and deletion | CI pending |
+| M09.5 | Paid order PDF and idempotency | CI pending |
+| M09.6 | Isolated authenticated rendering worker | CI pending |
+| M09.7 | Docker networking and resource controls | CI pending |
+| M09.8 | Document workspace and REST contract | CI pending |
+| M09.9 | Document lifecycle audit events | CI pending |
+| M09.10 | Integration and regression | CI pending |
 
 ## Technology baseline
 
@@ -337,6 +354,10 @@ Admin account actions: approve_seller, revoke_seller, revoke_sessions. No admini
 ## Local OAuth/OIDC (M08)
 
 Opt in with `OIDC_ENABLED=true` in `.env`, with `APP_ENV=local` and the loopback `OIDC_ISSUER`. After migrations and role seeding run `php bin/oidc-keygen.php` once (inside the app container for Docker). Keep signing keys private. Open `/oidc-callback.html` for the local client and consent workflow. See the M08 documentation for supported endpoints and limitations.
+
+## Documents and internal rendering (M09)
+
+Run migrations and role seeding. Open `/documents.html` for private notes and paid local test invoice PDFs. Only UTF-8 text uploads are accepted. Documents are persisted in the private database; no user-controlled paths or external service destinations exist. The renderer defaults to local; the authenticated Docker worker is optional using the `document-service` profile. See the [M09 setup guide](docs/M09-IMPLEMENTATION-STATUS.md) for configuration, data limits and deployment caveats.
 
 ## Tests
 

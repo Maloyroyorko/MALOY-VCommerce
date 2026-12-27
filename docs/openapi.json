@@ -202,6 +202,17 @@
     },
     "/api/v1/admin/products/archive": {
       "post": {"operationId":"post_admin_products_archive","summary":"Archive product","tags":["admin"],"security":[{"bearerAuth":[]}],"x-permission":"admin.manage","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"product_id":{"type":"integer","minimum":1}},"required":["product_id"],"additionalProperties":true}}}},"responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}}}
+    },
+    "/api/v1/documents": {
+      "get": {"operationId":"list_documents","summary":"List own document metadata","tags":["documents"],"security":[{"bearerAuth":[]}],"x-permission":"documents.own","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/DocumentList"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}},"parameters":[{"name":"page","in":"query","schema":{"type":"integer","minimum":1,"maximum":1000}}]},
+      "post": {"operationId":"upload_document","summary":"Upload own UTF-8 note (up to 256 KiB)","tags":["documents"],"security":[{"bearerAuth":[]}],"x-permission":"documents.own","responses":{"201":{"description":"Created","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Document"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}},"parameters":[{"name":"title","in":"query","required":true,"schema":{"type":"string","minLength":1,"maxLength":80}}],"requestBody":{"required":true,"content":{"text/plain":{"schema":{"type":"string","maxLength":262144}}}}},
+      "delete": {"operationId":"delete_document","summary":"Delete own note; immutable invoices cannot be deleted","tags":["documents"],"security":[{"bearerAuth":[]}],"x-permission":"documents.own","responses":{"204":{"description":"No content","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}},"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["ref"],"properties":{"ref":{"type":"string","pattern":"^[0-9a-f]{32}$"}}}}}}}
+    },
+    "/api/v1/documents/download": {
+      "get": {"operationId":"download_document","summary":"Download own note or invoice as attachment","tags":["documents"],"security":[{"bearerAuth":[]}],"x-permission":"documents.own","responses":{"200":{"description":"Attachment","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}},"Content-Disposition":{"schema":{"type":"string"}}},"content":{"text/plain":{"schema":{"type":"string"}},"application/pdf":{"schema":{"type":"string","format":"binary"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}},"parameters":[{"name":"ref","in":"query","required":true,"schema":{"type":"string","pattern":"^[0-9a-f]{32}$"}}]}
+    },
+    "/api/v1/documents/invoice": {
+      "post": {"operationId":"generate_invoice_document","summary":"Generate or retrieve existing PDF for own paid local order","tags":["documents"],"security":[{"bearerAuth":[]}],"x-permission":"checkout.own","responses":{"200":{"description":"Successful response","headers":{"X-API-Version":{"schema":{"type":"string","const":"1"}},"X-Request-ID":{"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"Cache-Control":{"schema":{"type":"string","const":"no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Document"}}}},"400":{"$ref":"#/components/responses/E400"},"401":{"$ref":"#/components/responses/E401"},"403":{"$ref":"#/components/responses/E403"},"404":{"$ref":"#/components/responses/E404"},"405":{"$ref":"#/components/responses/E405"},"409":{"$ref":"#/components/responses/E409"},"413":{"$ref":"#/components/responses/E413"},"415":{"$ref":"#/components/responses/E415"},"422":{"$ref":"#/components/responses/E422"},"500":{"$ref":"#/components/responses/E500"}},"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["order_ref"],"properties":{"order_ref":{"type":"string","pattern":"^[0-9a-f]{32}$"}}}}}}}
     }
   },
   "components": {
@@ -567,6 +578,71 @@
           "store"
         ],
         "additionalProperties": true
+      },
+      "Document": {
+        "type": "object",
+        "required": [
+          "public_id",
+          "kind",
+          "title",
+          "media_type",
+          "size_bytes",
+          "sha256",
+          "created_at"
+        ],
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "kind": {
+            "enum": [
+              "note",
+              "invoice"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "media_type": {
+            "enum": [
+              "text/plain",
+              "application/pdf"
+            ]
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 524288
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "DocumentList": {
+        "type": "object",
+        "required": [
+          "items",
+          "page"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
       }
     },
     "responses": {
