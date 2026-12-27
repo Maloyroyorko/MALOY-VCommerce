@@ -18,7 +18,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M05 | Checkout and payments | Development acceptance passed |
 | M06 | Seller/admin | Development acceptance passed |
 | M07 | REST API | Development acceptance passed |
-| M08 | OAuth/OIDC | Awaiting approval |
+| M08 | OAuth/OIDC | Implementation submitted; CI pending |
 | M09 | Document and internal services | Planned |
 | M10 | Web security testing | Planned |
 | M11 | API security testing | Planned |
@@ -131,6 +131,23 @@ See [M07 implementation](docs/M07-IMPLEMENTATION-STATUS.md), [OpenAPI contract](
 | M07.10 | Regression and acceptance | 48 tests, 4033 assertions passed |
 
 M07 CI: [run 52125438932](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52125438932) — PHP 8.4.29, MySQL 8.4, PHPUnit 11.5.58; 48 tests and 4033 assertions passed. The local Postman collection and independent OpenAPI validator were not separately run.
+
+## M08 task status
+
+See [M08 implementation and local setup](docs/M08-IMPLEMENTATION-STATUS.md).
+
+| Task | Scope | Status |
+|---|---|---|
+| M08.1 | Provider configuration and migration | CI pending |
+| M08.2 | Registered local client | CI pending |
+| M08.3 | Authorization code flow and S256 PKCE | CI pending |
+| M08.4 | Consent and scope management | CI pending |
+| M08.5 | Code exchange and scoped access token | CI pending |
+| M08.6 | RSA ID token and JWKS | CI pending |
+| M08.7 | Discovery and UserInfo | CI pending |
+| M08.8 | Local browser demo and claim verification | CI pending |
+| M08.9 | Grant revocation and audit | CI pending |
+| M08.10 | Integration and regression testing | CI pending |
 
 ## Technology baseline
 
@@ -316,6 +333,10 @@ Run migrations and role seeding. Open `/management.html` for seller, `/managemen
 | Admin | POST | /admin/users/action (user_id,action), /admin/inventory/adjust (variant_id,quantity), /admin/products/archive (product_id) |
 
 Admin account actions: approve_seller, revoke_seller, revoke_sessions. No administrator grants or account deletion through the web API. Role changes revoke existing sessions. Seller revocation archives active listings. Monetary analytics are minor BDT units; gross seller totals are before discounts, not payouts. No carrier/refund integration.
+
+## Local OAuth/OIDC (M08)
+
+Opt in with `OIDC_ENABLED=true` in `.env`, with `APP_ENV=local` and the loopback `OIDC_ISSUER`. After migrations and role seeding run `php bin/oidc-keygen.php` once (inside the app container for Docker). Keep signing keys private. Open `/oidc-callback.html` for the local client and consent workflow. See the M08 documentation for supported endpoints and limitations.
 
 ## Tests
 

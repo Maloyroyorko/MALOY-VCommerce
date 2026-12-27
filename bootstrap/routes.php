@@ -144,5 +144,24 @@ foreach ([
   return $mw->handle($r,$admin?'admin.manage':'seller.manage',static fn(Request $req,int $id):Response=>$controller->handle($req,$id,$admin,$path));
  });
 }
+// The provider is separate from commerce REST sessions and is disabled by default.
+foreach ([
+ ['GET','/.well-known/openid-configuration','discovery'],
+ ['GET','/oidc/jwks','jwks'],
+ ['GET','/oidc/authorize','authorize'],
+ ['POST','/oidc/authorize','authorize'],
+ ['POST','/oidc/token','token'],
+ ['GET','/oidc/userinfo','userinfo'],
+ ['GET','/oidc/consents','consents'],
+ ['POST','/oidc/consents/revoke','revoke']
+] as [$method,$path,$action]){
+ $router->add($method,$path,static function(Request $r)use($database,$config,$action):Response{
+  if($config->get('oidc.enabled')!==true||!in_array($config->get('app.env'),['local','test','testing'],true))return Response::json(['error'=>'not_found'],404);
+  try{
+   $provider=new \MaloyVCommerce\Services\Oidc\Provider($database->connection(),(string)$config->get('oidc.issuer'),new \MaloyVCommerce\Services\Oidc\SigningKey(BASE_PATH.'/storage/private/oidc-signing.pem'));
+   return (new \MaloyVCommerce\Controllers\OidcController($provider))->handle($r,$action);
+  }catch(\Throwable $e){error_log('OIDC request failed: '.$e::class);return Response::json(['error'=>'server_error'],503);}
+ });
+}
     return $router;
 };
