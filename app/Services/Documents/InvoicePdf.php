@@ -30,10 +30,14 @@ final class InvoicePdf {
   if(count($out)>self::MAX_LINES)throw new \InvalidArgumentException('Invoice exceeds line limit.');
   return $out;
  }
- /** A minimal deterministic PDF writer: text only, no HTML, attachments, scripts or external assets. */
- public static function render(array $lines):string{
+ /** Shared text-only contract used before transport and at the renderer boundary. */
+ public static function validateLines(array $lines):void{
   if(!array_is_list($lines)||count($lines)<1||count($lines)>self::MAX_LINES)throw new \InvalidArgumentException('Invalid invoice lines.');
   foreach($lines as $line)if(!is_string($line)||strlen($line)>86||preg_match('/[^\x20-\x7e]/',$line))throw new \InvalidArgumentException('Invalid invoice line.');
+ }
+ /** A minimal deterministic PDF writer: text only, no HTML, attachments, scripts or external assets. */
+ public static function render(array $lines):string{
+  self::validateLines($lines);
   $objects=[1=>'<< /Type /Catalog /Pages 2 0 R >>',3=>'<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>'];$kids=[];
   foreach(array_chunk($lines,45) as $page=>$chunk){
    $id=4+2*$page;$streamId=$id+1;$kids[]=$id.' 0 R';

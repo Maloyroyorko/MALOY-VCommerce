@@ -40,6 +40,18 @@ jobs:
           cp .env.example .env
           trap 'rm -f .env' EXIT
           docker compose --profile document-service --profile checkout-worker config --quiet
+          docker compose --profile document-service --profile checkout-worker config --format json | php tests/fixtures/check-compose-boundaries.php
+      - name: Verify isolated document worker runtime
+        env:
+          DB_PASSWORD: fixture-config-only
+          MYSQL_ROOT_PASSWORD: fixture-config-only
+          DOCUMENT_SERVICE_TOKEN: "1111111111111111111111111111111111111111111111111111111111111111"
+        run: |
+          cp .env.example .env
+          trap 'docker compose -p m12-ci --profile document-service down --volumes; rm -f .env' EXIT
+          docker compose -p m12-ci --profile document-service up -d --no-deps --build document-worker
+          test "$(docker network inspect m12-ci_documentnet --format '{{.Internal}}')" = true
+          docker compose -p m12-ci --profile document-service run --rm --no-deps -T --entrypoint php document-worker -f /dev/stdin < tests/fixtures/check-worker-network.php
       - name: Validate isolated Nginx configuration syntax
         run: >-
           docker run --rm --network none --add-host app:127.0.0.1

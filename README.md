@@ -22,7 +22,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M09 | Document and internal services | Development acceptance passed |
 | M10 | Web security testing | Development acceptance passed |
 | M11 | API security testing | Development acceptance passed |
-| M12 | SSRF security assessment | Awaiting approval |
+| M12 | SSRF security assessment | Implementation submitted; CI pending |
 | M13 | Resource limits and concurrency testing | Planned |
 | M14 | Combined security scenarios | Planned |
 | M15 | Security regression | Planned |
@@ -204,6 +204,10 @@ CI [run 52131164168](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/run
 
 M12 requires approval.
 
+## M12 task status
+
+See [M12 internal service boundary and acceptance](docs/M12-IMPLEMENTATION-STATUS.md). CI verification pending; M13 remains gated.
+
 ## Technology baseline
 
 - PHP 8.4
@@ -238,7 +242,7 @@ curl -i http://127.0.0.1:8080/health/live
 curl -i http://127.0.0.1:8080/health/ready
 ```
 
-Only Nginx is published to the host, bound to loopback. MySQL remains on the private Docker network.
+Only Nginx is published to the host, bound to loopback. PHP, MySQL and the optional document worker communicate over separate internal Docker bridges without a public network attachment.
 
 ## Local PHP setup
 
