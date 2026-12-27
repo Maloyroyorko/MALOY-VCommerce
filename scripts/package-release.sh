@@ -11,7 +11,7 @@ name=sys.argv[1]
 with zipfile.ZipFile("dist/"+name+".zip") as z:
     assert z.testzip() is None, "ZIP integrity failure"
     files={p[len(name)+1:] for p in z.namelist() if not p.endswith("/") and p.startswith(name+"/")}
-    required={"install.sh","install.ps1","docker-compose.yml","Dockerfile",".env.example","LICENSE","README.md","docs/INSTALLATION.md","docs/TRAINING-GUIDE.md","docs/RELEASE-NOTES.md","public/assets/images/wsi-logo.webp","docs/assets/maloy-roy-orko.webp","public/lab.html","bin/migrate.php","bin/seed-roles.php","bin/seed-catalogue.php"}
+    required={"install.sh","install.ps1","docker-compose.yml","Dockerfile",".env.example","LICENSE","README.md","docs/INSTALLATION.md","docs/WALKTHROUGH.md","docs/WINDOWS-ACCEPTANCE.md","docs/TRAINING-GUIDE.md","docs/RELEASE-NOTES.md","public/assets/images/wsi-logo.webp","docs/assets/maloy-roy-orko.webp","public/lab.html","bin/migrate.php","bin/seed-roles.php","bin/seed-catalogue.php"}
     assert required <= files, f"Missing package files: {required-files}"
     for p in files:
         parts=pathlib.PurePosixPath(p).parts
