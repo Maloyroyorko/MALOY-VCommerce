@@ -7,3 +7,7 @@ storage/private/*
 tests
 docs
 *.zip
+
+dist
+backups
+node_modules

@@ -6,6 +6,10 @@
 
 MALOY VCommerce is a multi-role commerce application under active development, designed around persistent customer, seller and administrator workflows, a versioned REST API, a local OAuth 2.0 / OIDC provider and isolated security research services. The current implementation provides real application code, persistent records and defensive security regression tests. It is not a fully exploitable vulnerable edition or a separately patched edition.
 
+## Install locally
+
+Linux/Kali: `bash install.sh`. Windows PowerShell 7: `pwsh -File .\\install.ps1`. Requires Docker with Compose v2; see [installation manual](docs/INSTALLATION.md). The installers generate local secrets and initialize the database. No stable release has been published.
+
 ## Milestone status
 
 | Number | Milestone | Status |
@@ -27,7 +31,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M14 | Combined security scenarios | Development acceptance passed |
 | M15 | Security regression | Development acceptance passed |
 | M17 | Documentation and lab UX | Development acceptance passed |
-| M18 | Docker, Linux/Windows installers and release | Awaiting approval |
+| M18 | Docker, Linux/Windows installers and release | Implementation submitted; acceptance pending |
 
 See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and `docs/M02-ACCEPTANCE.md`.
 
@@ -295,7 +299,7 @@ See [M17 UI/UX and training management](docs/M17-IMPLEMENTATION-STATUS.md) and t
 
 [GitHub Actions run 52137858183](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52137858183) on commit `f0bf8d34999ab445ccbf17a9b29b52ace3d1b72e`: success on first run. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **76 tests, 5366 assertions passed** in 33.106 seconds. Two Node progress-model tests passed. Composer validation, normalized Compose network policy, isolated document worker runtime, Nginx syntax, fresh migration and no-op replay, and deployed Web/API smoke passed. The local headless browser verified live/ready indicators, completed-objective persistence, cancel and confirmed reset, 390px mobile overflow checks, real synthetic catalogue and product detail, and module navigation.
 
-M18 requires approval.
+M18 implementation submitted; release publication requires final owner approval. See [installation manual](docs/INSTALLATION.md) and [M18 acceptance](docs/M18-IMPLEMENTATION-STATUS.md).
 
 ## Technology baseline
 

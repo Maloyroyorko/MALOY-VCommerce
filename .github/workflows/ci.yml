@@ -85,3 +85,62 @@ jobs:
           DB_PASSWORD: test-password
           DB_INTEGRATION_TESTS: "1"
         run: vendor/bin/phpunit
+      - name: Build and verify release candidate archive
+        run: |
+          bash -n install.sh
+          bash scripts/package-release.sh
+      - name: Exercise packaged Linux installer and foundation acceptance
+        timeout-minutes: 12
+        run: |
+          unzip -q dist/MALOY-VCommerce-1.0.0.zip -d "$RUNNER_TEMP/m18-package"
+          cd "$RUNNER_TEMP/m18-package/MALOY-VCommerce-1.0.0"
+          trap 'docker compose --env-file .env -p maloy-vcommerce down --volumes' EXIT
+          bash install.sh configure
+          python3 tests/fixtures/check-install-config.py .env
+          test "$(stat -c %a .env)" = 600
+          before=$(sha256sum .env)
+          bash install.sh install
+          test "$before" = "$(sha256sum .env)"
+          bash install.sh status
+          docker compose -p maloy-vcommerce exec -T app php bin/migrate.php | grep -Fx 'No pending migrations.'
+          curl --noproxy '*' -fsS http://127.0.0.1:8080/assets/images/wsi-logo.webp -o "$RUNNER_TEMP/m18-logo.webp"
+          cmp public/assets/images/wsi-logo.webp "$RUNNER_TEMP/m18-logo.webp"
+          curl --noproxy '*' -fsS http://127.0.0.1:8080/health/live > /dev/null
+          docker compose -p maloy-vcommerce stop mysql
+          test "$(curl --noproxy '*' -sS --max-time 15 -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/health/ready)" = 503
+          bash install.sh start
+          bash install.sh update
+          bash install.sh stop
+          bash install.sh start
+          curl --noproxy '*' -fsS 'http://127.0.0.1:8080/api/v1/catalogue/products' | python3 -c 'import sys,json; assert json.load(sys.stdin)["total"]==3'
+          test "$before" = "$(sha256sum .env)"
+          echo 'M18 packaged installer, branding, readiness failure/recovery, lifecycle and persistent synthetic catalogue passed.'
+      - name: Upload verified release candidate (not a stable release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MALOY-VCommerce-1.0.0-release-candidate
+          path: |
+            dist/MALOY-VCommerce-1.0.0.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+  windows-installer-config:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PowerShell installer configuration
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $parseErrors = $null
+          $tokens = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'install.ps1'), [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if ($parseErrors.Count -ne 0) { throw 'PowerShell syntax check failed.' }
+          ./install.ps1 configure
+          python tests/fixtures/check-install-config.py .env
+          if ($LASTEXITCODE -ne 0) { throw 'Configuration check failed.' }
+          $before = (Get-FileHash .env -Algorithm SHA256).Hash
+          ./install.ps1 configure
+          if ($before -ne (Get-FileHash .env -Algorithm SHA256).Hash) { throw 'Existing configuration changed.' }
+          Remove-Item .env
+          Write-Host 'Windows PowerShell syntax, configuration generation and preservation passed.'
