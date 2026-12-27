@@ -24,8 +24,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M11 | API security testing | Development acceptance passed |
 | M12 | SSRF security assessment | Development acceptance passed |
 | M13 | Resource limits and concurrency testing | Development acceptance passed |
-| M14 | Combined security scenarios | Implementation submitted; acceptance pending |
-| M15 | Security regression | Planned |
+| M14 | Combined security scenarios | Development acceptance passed |
+| M15 | Security regression | Awaiting approval |
 | M16 | Patched application | Planned |
 | M17 | Documentation and lab UX | Planned |
 | M18 | Docker, Linux/Windows installers and release | Planned |
@@ -240,7 +240,25 @@ See [M13 rate limiting, resource controls and concurrency evidence](docs/M13-IMP
 
 [GitHub Actions run 52133813731](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52133813731) on commit `38c9166f689473e72d8bcab145acf3643c61b53d`: success. PHP 8.4.29, MySQL 8.4.13 and PHPUnit 11.5.58; **67 tests, 5141 assertions passed** in 29.195 seconds. Composer, normalized Compose network policy, isolated document worker runtime and Nginx syntax passed. Initial run 52133559134 had one legacy assertion expecting the old 513 KiB Nginx cap; the correction requires 512 KiB and verifies the additional edge controls.
 
-M14 implementation is submitted; acceptance evidence is pending. See [combined scenarios](docs/M14-IMPLEMENTATION-STATUS.md).
+## M14 task status
+See [M14 combined scenarios and acceptance](docs/M14-IMPLEMENTATION-STATUS.md). Run database migrations before serving requests.
+
+| Task | Implementation | Acceptance |
+|---|---|---|
+| M14.1 | Real cross-module fixture accounts and transaction data | Passed |
+| M14.2 | Authentication and session lifecycle | Passed |
+| M14.3 | Role and object ownership checks | Passed |
+| M14.4 | Web and versioned API response contracts | Passed |
+| M14.5 | Local OIDC consent, PKCE and token boundaries | Passed |
+| M14.6 | Order reservations and idempotent test settlement | Passed |
+| M14.7 | Private invoice access and integrity | Passed |
+| M14.8 | Authenticated fixed-endpoint document worker | Passed |
+| M14.9 | Request/audit correlation and secret-free logs | Passed |
+| M14.10 | Complete regression and CI | Passed |
+
+[GitHub Actions run 52135117675](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135117675) on commit `6e8beea27637fd2e0e9ee547f0d45a214db862d9`: success. PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58; **69 tests, 5320 assertions passed** in 38.630 seconds. Composer, normalized Compose network policy, isolated worker runtime (including IPv4 default-route absence and authenticated render), and Nginx syntax passed. Initial run [52134869399](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52134869399) found the missing private signing-key fixture directory; the corrective commit initialized it with mode 0700 before creating the ephemeral key.
+
+M15 requires approval.
 
 ## Technology baseline
 
@@ -444,7 +462,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52133813731](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52133813731), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 67 tests and 5141 assertions passed; Composer, Compose network policy, isolated document worker runtime and Nginx syntax passed. Interactive browser and full commerce deployment acceptance remain pending.
+Latest development acceptance: [CI run 52135117675](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52135117675), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 69 tests and 5320 assertions passed; Composer, Compose network policy, isolated document worker runtime and Nginx syntax passed. Interactive browser and full commerce deployment acceptance remain pending.
 
 ## Repository map
 
