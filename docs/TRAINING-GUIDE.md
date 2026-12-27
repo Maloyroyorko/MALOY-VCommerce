@@ -34,6 +34,10 @@ Open `http://127.0.0.1:8080/` and navigate to Training dashboard. Register dispo
 
 Optional local test payments and OIDC remain disabled by default. Follow the [walkthrough](WALKTHROUGH.md) for local feature opt-in and OIDC signing-key generation. The private worker is optional and has no public ingress.
 
+## Live verification exercises
+
+From the training dashboard open **Live verification exercises** and run the six fixed read-only HTTP checks. See [VERIFICATION-EXERCISES.md](VERIFICATION-EXERCISES.md) for the expected responses and limitations. These observations are separate from the self-reported learning checklist.
+
 ## Progress and reset
 
 The dashboard stores only the completed objective identifiers in browser local storage under a versioned key. No accounts, credentials, tokens or commerce data are stored by the checklist. Completion is self-reported and persists across reloads in the same browser/origin; it is not shared across users or devices. If browser storage is unavailable, it remains in page memory only.

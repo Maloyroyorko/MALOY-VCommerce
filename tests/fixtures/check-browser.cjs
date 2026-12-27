@@ -38,6 +38,15 @@ async function main(){
   await page.locator('#products .product').first().click();await page.waitForURL(/\/product\.html\?id=/);
   await page.locator('#detail').waitFor({state:'visible'});assert.ok((await page.locator('#title').textContent()).trim().length>0);
   await page.getByRole('link',{name:'Training',exact:true}).click();await page.waitForURL(origin+'/lab.html');
+  await page.getByRole('link',{name:'Live verification exercises',exact:true}).click();
+  await page.waitForURL(origin+'/verification.html');
+  await page.locator('#run-verification').click();
+  await page.waitForFunction(()=>document.getElementById('verification-status').textContent.startsWith('Finished:'));
+  assert.equal(await page.locator('#verification-passed').textContent(),'6 / 6');
+  assert.equal(await page.locator('#verification-failed').textContent(),'0');
+  assert.equal(await page.locator('[data-result][data-state="ok"]').count(),6);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log('Live verification exercises passed: six real local contract checks.');
   assert.deepEqual(errors,[]);
   for(const path of ['/account.html','/cart.html','/checkout.html','/seller.html','/management.html','/management.html?mode=admin','/documents.html','/oidc-callback.html']){
    const response=await page.goto(origin+path);assert.equal(response.status(),200,path);
