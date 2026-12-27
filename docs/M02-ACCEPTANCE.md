@@ -1,15 +1,17 @@
 # M02 Acceptance Criteria
 
-- [ ] M02.1 Identity schema migrates cleanly; role seeding is idempotent.
-- [ ] M02.2 Registration validates and normalizes email, rejects duplicates and persists password hashes.
-- [ ] M02.3 Login/logout work; session identifier rotates after authentication; expiry/revocation enforced.
-- [ ] M02.4 Password change verifies current password and invalidates other sessions.
-- [ ] M02.5 Reset tokens are random, hashed at rest, single-use, expiring and do not disclose account existence.
-- [ ] M02.6 Verification tokens are random, hashed at rest, single-use and expiring; mail captured locally.
-- [ ] M02.7 Profile/address CRUD is ownership-scoped and validated.
-- [ ] M02.8 Server-side role/permission checks deny by default.
-- [ ] M02.9 Users can inspect/revoke own sessions; audit events contain no secrets.
-- [ ] M02.10 Functional, authorization, session, token and regression tests pass.
-- [ ] M01 regression suite passes.
+M02 is complete only when all tasks M02.1–M02.10 are implemented and verified.
 
-No task is accepted from documentation or stubs alone; working persistence and evidence are required.
+- [ ] M02.1 Identity schema migrates cleanly; role seeding is idempotent.
+- [ ] M02.2 Registration validates input, normalizes email, rejects duplicate accounts and persists a password hash.
+- [ ] M02.3 Login/logout work; session identifier rotates after authentication; session expiry and revocation are enforced.
+- [ ] M02.4 Passwords use PHP password hashing APIs; password change verifies the current password and invalidates other sessions.
+- [ ] M02.5 Reset tokens are random, hashed at rest, single-use, expiring and do not disclose account existence.
+- [ ] M02.6 Verification tokens are random, hashed at rest, single-use and expiring; email is captured locally without an external mail dependency.
+- [ ] M02.7 Profile/address CRUD is ownership-scoped and validated.
+- [ ] M02.8 Role/permission checks are enforced server-side on protected routes; deny by default.
+- [ ] M02.9 Users can inspect/revoke their own sessions; sensitive identity events are audited without storing secrets.
+- [ ] M02.10 Functional, authorization, session, token and regression tests pass.
+- [ ] M01 regression suite continues to pass.
+
+No M02 task is complete based solely on documentation or a stub. Every task needs working code, persistence and test evidence.

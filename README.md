@@ -1,49 +1,110 @@
 # MALOY VCommerce 1.0.0
 
-**Credit to: Maloy Roy Orko – Web Security Insights**
+**A real commerce application foundation and web/API security research platform.**
 
-PHP 8.4 · MySQL 8.4 · HTML/CSS/JavaScript · Nginx · Docker Compose · PHPUnit.
+> Credit to: **Maloy Roy Orko – Web Security Insights**
 
-## Milestone ledger M00–M18
+MALOY VCommerce is planned as a real multi-role e-commerce application (customer, seller and administrator) with persistent commerce workflows, a versioned REST API, a local OAuth 2.0 / OIDC provider and isolated security research services. The future vulnerable and patched profiles must exercise actual application code and persistent records; they must not use mock endpoints or hardcoded exploit results.
 
-| # | Milestone | Status |
-|---|---|---|
-| M00 | Architecture & specification | Approved |
-| M01 | Project foundation | In progress — acceptance pending |
-| M02 | Authentication & user management | Started |
-| M03 | Product catalogue | Pending |
-| M04 | Cart & wishlist | Pending |
-| M05 | Checkout & payments | Pending |
-| M06 | Seller & administrator | Pending |
-| M07 | REST API | Pending |
-| M08 | OAuth 2.0 / OIDC | Pending |
-| M09 | Documents & internal services | Pending |
-| M10 | Web vulnerabilities | Pending |
-| M11 | API vulnerabilities | Pending |
-| M12 | Advanced SSRF | Pending |
-| M13 | DoS & concurrency | Pending |
-| M14 | Advanced exploitation & chaining | Pending |
-| M15 | Security regression & verification | Pending |
-| M16 | Patched application | Pending |
-| M17 | Documentation & lab experience | Pending |
-| M18 | Docker, installers & release | Pending |
+## Current milestone
 
-M01 foundation: bootstrap, config, PDO/MySQL, migrations, routing, error handling, logging, health checks, PHPUnit/CI, Docker/Nginx, WSI branding and docs. M01 remains open until all clean-environment acceptance checks pass.
+**M01 — Project Foundation: implementation started; not accepted yet.**
 
-## M02 task register
-| Task | Deliverable | Status |
-|---|---|---|
-| M02.1 | User/profile migrations and role seeding | Implemented; MySQL verification pending |
-| M02.2 | Registration and duplicate-account handling | Pending |
-| M02.3 | Login/logout and session rotation | Pending |
-| M02.4 | Password hashing and password change | Pending |
-| M02.5 | Password-reset token workflow | Pending |
-| M02.6 | Email verification with local mail capture | Pending |
-| M02.7 | Profile and address management | Pending |
-| M02.8 | Role/permission service and middleware | Pending |
-| M02.9 | Account/session management and audit events | Pending |
-| M02.10 | Functional and security tests | Pending |
+M01 establishes PHP bootstrap, environment configuration, PDO/MySQL access, migrations, routing, error handling, structured logging, health checks, PHPUnit tests, Docker-compatible deployment configuration and WSI branding. It does not yet implement product, cart, checkout, identity-provider or vulnerability functionality.
 
-Future scope M03–M18 preserves genuine commerce, REST API, OAuth/OIDC, isolated SSRF, bounded DoS/concurrency, exploit chains, regression, patched counterparts and Docker/Linux/Windows installers. Vulnerable profiles must remain local-only. A milestone remains open until acceptance evidence passes; start-next appears only after acceptance.
+See:
+- `docs/M01-IMPLEMENTATION-STATUS.md`
+- `docs/ACCEPTANCE-M01.md`
+- `docs/ARCHITECTURE-ROADMAP.md`
 
-MIT License. Copyright (c) 2026 Maloy Roy Orko – Web Security Insights.
+## Technology baseline
+
+- PHP 8.4
+- MySQL 8.4 / InnoDB
+- HTML, CSS and JavaScript
+- Nginx + PHP-FPM
+- Docker Compose
+- PHPUnit 11
+
+## Requirements
+
+- Docker Engine and Docker Compose plugin, or PHP 8.4 + Composer 2 + MySQL 8.4.
+- A unique application key and database credentials.
+- Do not reuse production credentials in the lab.
+
+## Docker setup
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and set a unique `APP_KEY`, `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD`. Then:
+
+```bash
+docker compose up -d --build
+docker compose exec app php bin/migrate.php
+```
+
+Open `http://127.0.0.1:8080`.
+
+Health checks:
+
+```bash
+curl -i http://127.0.0.1:8080/health/live
+curl -i http://127.0.0.1:8080/health/ready
+```
+
+Only Nginx is published to the host, bound to loopback. MySQL remains on the private Docker network.
+
+## Local PHP setup
+
+```bash
+cp .env.example .env
+composer install
+php -S 127.0.0.1:8080 -t public
+```
+
+The built-in PHP server is for development only, not production deployment.
+
+## Tests
+
+```bash
+composer validate --strict
+vendor/bin/phpunit
+```
+
+The MySQL integration test is skipped unless `DB_INTEGRATION_TESTS=1` and a disposable database are configured.
+
+## Repository map
+
+```text
+app/                  Application core, controllers, database, HTTP, logging
+bootstrap/            Autoload and bootstrap helpers
+bin/                  CLI commands
+database/migrations/  Versioned schema migrations
+docs/                 Milestone and acceptance documentation
+nginx/                Nginx virtual host configuration
+public/               Web document root and public assets
+tests/                PHPUnit unit and integration tests
+storage/              Private runtime logs/cache/files
+```
+
+## M02 — Authentication & User Management
+
+**Started.** M02.1 source implementation has been prepared locally: identity/profile/address/session/reset/verification schema migration, idempotent role seeder, and MySQL integration tests. M02.1 database acceptance remains pending.
+
+See `docs/M02-IMPLEMENTATION-STATUS.md` and `docs/M02-ACCEPTANCE.md`.
+
+## Future scope preservation
+
+M02–M18 remain planned: authentication/RBAC, catalogue, cart, checkout/payments, seller/admin portals, REST API, OAuth 2.0/OIDC, private documents/internal services, Web and API vulnerability cases, isolated SSRF, bounded DoS/concurrency, exploitation chains, security regression, patched counterpart, lab documentation and Docker/Linux/Windows release installers.
+
+No feature is considered implemented until its real workflow, tests and evidence exist.
+
+## Security and safety
+
+The M01 foundation does not expose a vulnerable mode. Future intentionally vulnerable features must run in an isolated local lab, with bounded resource consumption and no public exposure of internal services. Do not deploy a vulnerable profile to the public internet.
+
+## License
+
+MIT. See `LICENSE`.
