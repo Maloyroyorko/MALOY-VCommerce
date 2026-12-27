@@ -2,7 +2,7 @@
 
 M02 is complete only when all tasks M02.1–M02.10 are implemented and verified.
 
-- [ ] M02.1 Identity schema migrates cleanly; role seeding is idempotent.
+- [x] M02.1 Identity schema migrates cleanly; role seeding is idempotent.
 - [ ] M02.2 Registration validates and normalizes email, prevents duplicate accounts, hashes passwords, assigns only the customer role, and writes account/profile/audit records transactionally.
 - [ ] M02.3 Login/logout work; session identifier rotates after authentication; session expiry and revocation are enforced.
 - [ ] M02.4 Password change verifies the current password, uses PHP password APIs and invalidates other sessions.

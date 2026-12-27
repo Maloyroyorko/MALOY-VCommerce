@@ -27,7 +27,7 @@ final class RegistrationService
         }
 
         $passwordLength = strlen($password);
-        if ($passwordLength < 12 || $passwordLength > 72) {
+        if ($passwordLength < 12 || $passwordLength > 72 || str_contains($password, "\0")) {
             throw new \InvalidArgumentException('Password must contain between 12 and 72 bytes.');
         }
 

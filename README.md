@@ -24,9 +24,9 @@ See `docs/M01-IMPLEMENTATION-STATUS.md`, `docs/M02-IMPLEMENTATION-STATUS.md` and
 
 | Task | Scope | Status |
 |---|---|---|
-| M02.1 | Identity schema and role seeding | Implemented; DB verification pending |
-| M02.2 | Registration and duplicate-account protection | Implemented; DB verification pending |
-| M02.3 | Login/logout and session rotation | Pending |
+| M02.1 | Identity schema and role seeding | Implemented; CI passed |
+| M02.2 | Registration and duplicate-account protection | Implemented; CI passed |
+| M02.3 | Login/logout and session rotation | Implemented; acceptance pending |
 | M02.4 | Password management | Pending |
 | M02.5 | Password reset | Pending |
 | M02.6 | Email verification | Pending |
@@ -97,6 +97,14 @@ Content type: `application/json`
 ```
 
 Passwords must be 12–72 bytes. New accounts are pending until the email-verification workflow is implemented in M02.6. The endpoint returns a generic accepted response for both new and already-registered addresses to reduce account enumeration. It does not create a seller or administrator account.
+
+## Session API (M02.3)
+
+- `POST /api/v1/auth/login` — JSON email/password; verified active accounts receive an opaque bearer token.
+- `GET /api/v1/auth/session` — returns the authenticated user ID.
+- `POST /api/v1/auth/logout` — revokes the presented token and returns HTTP 204.
+
+Send the session token only in the Authorization header as a Bearer token. Tokens expire after eight hours, are stored only as SHA-256 digests, and are replaced on login; a supplied previous token for the same account is revoked. Responses are not cacheable. Use TLS outside loopback development. Public registration is still pending email verification; active account fixtures are used only in integration tests. Browser login UI and login throttling remain future work.
 
 ## Tests
 

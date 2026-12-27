@@ -1,15 +1,15 @@
 # M02 — Authentication & User Management
 
-**Status:** In progress — M02.1 source implementation and M02.2 registration implementation committed; MySQL acceptance is pending.  
+**Status:** In progress — M02.1 and M02.2 integration tests passed; M02.3 implemented, acceptance pending.  
 **Dependency:** M01 foundation. M01 remains open pending its environment-backed acceptance evidence.
 
 ## Task register
 
 | Task | Scope | Status | Evidence |
 |---|---|---|---|
-| M02.1 | Identity/profile/address/session/reset/verification schema and role seeding | Implemented; DB verification pending | `202612270004_create_identity_tables.php`, `RoleSeeder.php`, `IdentitySchemaTest.php` |
-| M02.2 | Registration and duplicate-account handling | Implemented; DB verification pending | `RegistrationService.php`, `RegistrationController.php`, `RegistrationServiceTest.php` |
-| M02.3 | Login/logout and session rotation | Pending | — |
+| M02.1 | Identity/profile/address/session/reset/verification schema and role seeding | Implemented; CI passed | `202612270004_create_identity_tables.php`, `RoleSeeder.php`, `IdentitySchemaTest.php` |
+| M02.2 | Registration and duplicate-account handling | Implemented; CI passed | `RegistrationService.php`, `RegistrationController.php`, `RegistrationServiceTest.php` |
+| M02.3 | Login/logout and session rotation | Implemented; acceptance pending | `SessionService.php`, `SessionController.php`, `SessionServiceTest.php` |
 | M02.4 | Password management | Pending | — |
 | M02.5 | Password-reset token workflow | Pending | — |
 | M02.6 | Email verification with local mail capture | Pending | — |
@@ -36,6 +36,18 @@
 - Existing and new email addresses receive the same HTTP response to reduce account enumeration.
 - Email verification and activation are deliberately not claimed; they are M02.6.
 
+## M02.3 session behavior
+
+- Real database-backed opaque bearer tokens; SHA-256 digests only in persistent storage.
+- Verified and active user status required on login and session authentication.
+- Eight-hour absolute expiry; previous token for the same account revoked on re-login when supplied.
+- Logout revokes the presented token; login and logout write audit events.
+- Browser authentication, throttling and broader identity security regression remain open.
+
+## CI evidence
+
+[Run 52104023252](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52104023252), commit `3c60c6e2fda798ea31d778b8ea46cf2965a77034`: PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58, 12 tests and 35 assertions passed.
+
 ## Commands
 
 ```bash
@@ -44,4 +56,4 @@ php bin/seed-roles.php
 DB_INTEGRATION_TESTS=1 vendor/bin/phpunit --testsuite Integration
 ```
 
-M02.1 and M02.2 remain unaccepted until MySQL 8.4 integration tests pass in CI or a disposable test database. Do not mark M02 complete until all M02.1–M02.10 acceptance criteria pass.
+M02.1 and M02.2 have passing integration evidence; full M02 acceptance remains open. Do not mark M02 complete until all M02.1–M02.10 acceptance criteria pass.
