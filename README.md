@@ -15,7 +15,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M02 | Authentication and user management | Development acceptance passed |
 | M03 | Product catalogue | Development acceptance passed |
 | M04 | Cart and wishlist | Development acceptance passed |
-| M05 | Checkout and payments | Awaiting approval |
+| M05 | Checkout and payments | Implemented; CI pending |
 | M06 | Seller/admin | Planned |
 | M07 | REST API | Planned |
 | M08 | OAuth/OIDC | Planned |
@@ -77,6 +77,10 @@ See [M04 implementation and acceptance](docs/M04-IMPLEMENTATION-STATUS.md).
 | M04.5 | Coupon calculation | Passed |
 | M04.6 | API and static browser delivery | Passed; interactive browser review pending |
 | M04.7 | Regression and HTTP acceptance | 38 tests, 413 assertions passed |
+
+## M05 task status
+
+See [M05 implementation and acceptance](docs/M05-IMPLEMENTATION-STATUS.md).
 
 ## Technology baseline
 
@@ -204,7 +208,7 @@ Open `/catalogue.html` for the storefront, `/product.html?id=ID` for product det
 | POST | /api/v1/admin/catalogue/category | Category create/update |
 | POST | /api/v1/admin/catalogue/brand | Brand create/update |
 
-Prices are decimal strings in BDT. Every product needs at least one active variant to appear in the public catalogue; price filters apply to base product prices. Inventory is variant-specific, reserved units are excluded from public availability, and stock cannot be set below reservations. Images are size-limited JPEG/PNG database blobs, served only through scoped routes with declared MIME and no sniffing; no arbitrary file paths or external URL fetches are accepted. Limit: 512 KiB, 2048×2048, six images per product. Checkout and full seller stores are later work.
+Prices are decimal strings in BDT. Every product needs at least one active variant to appear in the public catalogue; price filters apply to base product prices. Inventory is variant-specific, reserved units are excluded from public availability, and stock cannot be set below reservations. Images are size-limited JPEG/PNG database blobs, served only through scoped routes with declared MIME and no sniffing; no arbitrary file paths or external URL fetches are accepted. Limit: 512 KiB, 2048×2048, six images per product. Full seller stores are later work.
 
 ## Cart and wishlist (M04)
 
@@ -223,7 +227,30 @@ All routes below require a bearer token. Customer identity is taken from the ses
 | POST | /api/v1/wishlist/move | product_id, variant_id, quantity |
 | GET, POST | /api/v1/admin/coupons | Administrator only; code, kind, amount_minor, optional minimum_minor, maximum_discount_minor, active, starts_at, ends_at (POST) |
 
-Prices are exact decimal BDT strings; quantities 1–99. Fixed coupon amounts are minor units; percent amounts are basis points. Coupon validity and live pricing are recalculated server-side. Cart stock is not reserved; checkout must revalidate the cart. Coupon redemption and payment/order processing remain M05.
+Prices are exact decimal BDT strings; quantities 1–99. Fixed coupon amounts are minor units; percent amounts are basis points. Coupon validity and live pricing are recalculated server-side. Cart stock is not reserved; checkout must revalidate the cart. M05 handles order placement, reservations, coupon redemption and local test payments.
+
+## Checkout and payments (M05)
+
+Run migrations and role seeding. Open `/checkout.html`, sign in, choose an existing shipping address and place an order. Only local test payments are supported. Set `APP_ENV=local` and `CHECKOUT_TEST_PAYMENTS=true` in your local .env to enable them (recreate the app container after environment changes). Keep the application on loopback.
+
+Run `php bin/expire-orders.php` every minute on a local installation, or after Docker migrations run:
+
+```bash
+docker compose --profile checkout-worker up -d order-expirer
+```
+
+Without a running expiry job, untouched expired reservations remain held. The optional worker is limited to 100 orders per minute. No real money, payment credentials, external gateway, tax or delivery fees are processed.
+
+| Method | Path | Input |
+|---|---|---|
+| POST | /api/v1/checkout | address_id, request_key (32 lowercase hex) |
+| GET | /api/v1/orders | — |
+| GET | /api/v1/orders/detail?ref=REFERENCE | Own order |
+| POST | /api/v1/orders/pay-test | ref; explicitly enabled local/test only |
+| POST | /api/v1/orders/cancel | ref |
+| GET | /api/v1/orders/invoice?ref=REFERENCE | Own paid test receipt |
+
+Orders have a 15-minute reservation and server-authoritative BDT amounts (minor-unit strings). The cart is consumed when an order is created. Cancelled/expired orders release stock but do not recreate the cart; paid orders cannot be cancelled. Payment and checkout retries are idempotent. Price changes must be confirmed by updating the cart item first.
 
 ## Tests
 

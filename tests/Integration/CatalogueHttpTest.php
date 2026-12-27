@@ -25,7 +25,7 @@ final class CatalogueHttpTest extends TestCase
         $category=$svc->saveTaxonomy('category',['name'=>'HTTP category','slug'=>'http-'.$suffix]);
         $socket=stream_socket_server('tcp://127.0.0.1:0',$errno,$errstr);self::assertIsResource($socket);
         $host=stream_socket_get_name($socket,false);fclose($socket);$log=tempnam(sys_get_temp_dir(),'catalogue-http-');
-        $proc=proc_open([PHP_BINARY,'-S',$host,'-t',BASE_PATH.'/public'],[0=>['pipe','r'],1=>['file',$log,'a'],2=>['file',$log,'a']],$pipes,BASE_PATH);
+        $proc=proc_open([PHP_BINARY,'-S',$host,'-t',BASE_PATH.'/public'],[0=>['pipe','r'],1=>['file',$log,'a'],2=>['file',$log,'a']],$pipes,BASE_PATH,array_merge(getenv(),['APP_ENV'=>'test','CHECKOUT_TEST_PAYMENTS'=>'true']));
         self::assertIsResource($proc);fclose($pipes[0]);
         $call=static function(string $method,string $path,mixed $data=null,?string $token=null,string $type='application/json')use($host):array{
             $headers="Content-Type: ".$type."\r\n";if($token!==null)$headers.="Authorization: Bearer ".$token."\r\n";
@@ -37,7 +37,7 @@ final class CatalogueHttpTest extends TestCase
         try{
             $ready=false;for($i=0;$i<50;$i++){$probe=@stream_socket_client('tcp://'.$host,$errno,$errstr,0.1);if(is_resource($probe)){fclose($probe);$ready=true;break;}usleep(100000);}
             self::assertTrue($ready);
-            foreach(['/cart.html','/assets/js/shopping.js','/assets/css/shopping.css','/catalogue.html','/product.html','/seller.html','/assets/js/catalogue.js','/assets/js/seller.js','/assets/css/catalogue.css'] as $path)self::assertSame(200,$call('GET',$path)[0]);
+            foreach(['/checkout.html','/assets/js/checkout.js','/cart.html','/assets/js/shopping.js','/assets/css/shopping.css','/catalogue.html','/product.html','/seller.html','/assets/js/catalogue.js','/assets/js/seller.js','/assets/css/catalogue.css'] as $path)self::assertSame(200,$call('GET',$path)[0]);
             self::assertSame(200,$call('GET','/api/v1/catalogue/taxonomy')[0]);
             self::assertSame(401,$call('GET','/api/v1/seller/products')[0]);
             [$status,$login]=$call('POST','/api/v1/auth/login',['email'=>$email,'password'=>$pass]);self::assertSame(200,$status);$token=$login['access_token'];
@@ -66,6 +66,19 @@ final class CatalogueHttpTest extends TestCase
             self::assertSame(200,$call('POST','/api/v1/cart/items',['variant_id'=>$variant['id'],'quantity'=>1],$token)[0]);
             self::assertSame(422,$call('POST','/api/v1/cart/coupon',['code'=>'NOTFOUND-'.$suffix],$token)[0]);
             self::assertSame(200,$call('DELETE','/api/v1/cart/coupon',null,$token)[0]);
+            self::assertSame(401,$call('GET','/api/v1/orders')[0]);
+            [$status,$address]=$call('POST','/api/v1/addresses',['label'=>'Home','recipient_name'=>'HTTP fixture','phone'=>'0000000000','address_line_1'=>'Fixture','city'=>'Dhaka','country_code'=>'BD'],$token);self::assertSame(201,$status);
+            $key=bin2hex(random_bytes(16));
+            [$status,$order]=$call('POST','/api/v1/checkout',['address_id'=>$address['id'],'request_key'=>$key],$token);self::assertSame(200,$status);
+            self::assertSame('pending',$order['status']);self::assertSame(4000,(int)$order['total_minor']);
+            $ref=$order['public_id'];
+            self::assertSame($ref,$call('POST','/api/v1/checkout',['address_id'=>$address['id'],'request_key'=>$key],$token)[1]['public_id']);
+            self::assertSame(404,$call('GET','/api/v1/orders/invoice?ref='.$ref,null,$token)[0]);
+            [$status,$paid]=$call('POST','/api/v1/orders/pay-test',['ref'=>$ref],$token);self::assertSame(200,$status);self::assertSame('paid',$paid['status']);
+            self::assertSame('TEST-'.$ref,$call('GET','/api/v1/orders/invoice?ref='.$ref,null,$token)[1]['invoice_number']);
+            self::assertSame(409,$call('POST','/api/v1/orders/cancel',['ref'=>$ref],$token)[0]);
+            self::assertSame(8,(int)$call('GET','/api/v1/catalogue/product?id='.$id)[1]['available']);
+            self::assertSame(200,$call('POST','/api/v1/cart/items',['variant_id'=>$variant['id'],'quantity'=>1],$token)[0]);
             $png=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX1sAAAAASUVORK5CYII=',true);
             [$status,$image]=$call('POST','/api/v1/seller/image?product_id='.$id,$png,$token,'image/png');self::assertSame(201,$status);
             [$status,,$imageBody]=$call('GET','/api/v1/catalogue/image?id='.$image['id']);self::assertSame(200,$status);self::assertSame($png,$imageBody);
@@ -76,6 +89,7 @@ final class CatalogueHttpTest extends TestCase
             self::assertSame(200,$call('DELETE','/api/v1/cart/items',['variant_id'=>$variant['id']],$token)[0]);
         }finally{
             proc_terminate($proc);proc_close($proc);unlink($log);
+            $pdo->prepare('DELETE FROM orders WHERE user_id=:id')->execute(['id'=>$owner]);
             $pdo->prepare('DELETE p FROM products p JOIN sellers s ON s.id=p.seller_id WHERE s.user_id=:id')->execute(['id'=>$owner]);
             $pdo->prepare('DELETE FROM sellers WHERE user_id=:id')->execute(['id'=>$owner]);
             $pdo->prepare('DELETE FROM audit_logs WHERE actor_user_id=:id')->execute(['id'=>$owner]);

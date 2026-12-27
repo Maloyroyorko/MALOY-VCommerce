@@ -27,7 +27,7 @@ final class RoleSeeder
                 $statement->execute(['name' => $name, 'description' => $description]);
             }
             $grants = [
-                'customer' => ['profile.own', 'address.own', 'session.own', 'audit.own', 'shopping.own'],
+                'customer' => ['profile.own', 'address.own', 'session.own', 'audit.own', 'shopping.own', 'checkout.own'],
                 'seller' => ['profile.own', 'address.own', 'session.own', 'audit.own', 'catalogue.manage.own'],
                 'researcher' => ['profile.own', 'address.own', 'session.own', 'audit.own'],
                 'administrator' => ['profile.own', 'address.own', 'session.own', 'audit.own', 'admin.summary', 'catalogue.taxonomy.manage', 'shopping.coupons.manage'],

@@ -128,4 +128,20 @@ foreach ([
         return $middleware->handle($r,$permission,static fn(Request $req,int $id):Response=>$controller->handle($req,$id,$action));
     });
 }
+foreach ([
+    ['GET','/api/v1/orders','history'],
+    ['GET','/api/v1/orders/detail','detail'],
+    ['GET','/api/v1/orders/invoice','invoice'],
+    ['POST','/api/v1/checkout','place'],
+    ['POST','/api/v1/orders/pay-test','pay'],
+    ['POST','/api/v1/orders/cancel','cancel'],
+] as [$method,$path,$action]){
+    $router->add($method,$path,static function(Request $r)use($database,$config,$action):Response{
+        $pdo=$database->connection();
+        $mw=new \MaloyVCommerce\Core\Http\PermissionMiddleware(new SessionService($pdo),new \MaloyVCommerce\Services\Auth\PermissionService($pdo));
+        $enabled=in_array($config->get('app.env'),['local','test'],true)&&$config->get('checkout.test_payments')===true;
+        $controller=new \MaloyVCommerce\Controllers\CheckoutController(new \MaloyVCommerce\Services\Checkout\CheckoutService($pdo),$enabled);
+        return $mw->handle($r,'checkout.own',static fn(Request $req,int $id):Response=>$controller->handle($req,$id,$action));
+    });
+}
 (new Application($router, $config, $logger, $database))->run(Request::fromGlobals());
