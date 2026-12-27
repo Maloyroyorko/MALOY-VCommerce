@@ -27,10 +27,10 @@ final class RoleSeeder
                 $statement->execute(['name' => $name, 'description' => $description]);
             }
             $grants = [
-                'customer' => ['profile.own', 'address.own', 'session.own', 'audit.own'],
+                'customer' => ['profile.own', 'address.own', 'session.own', 'audit.own', 'shopping.own'],
                 'seller' => ['profile.own', 'address.own', 'session.own', 'audit.own', 'catalogue.manage.own'],
                 'researcher' => ['profile.own', 'address.own', 'session.own', 'audit.own'],
-                'administrator' => ['profile.own', 'address.own', 'session.own', 'audit.own', 'admin.summary', 'catalogue.taxonomy.manage'],
+                'administrator' => ['profile.own', 'address.own', 'session.own', 'audit.own', 'admin.summary', 'catalogue.taxonomy.manage', 'shopping.coupons.manage'],
             ];
             $permission = $pdo->prepare('INSERT INTO permissions (permission_key) VALUES (:key)
                 ON DUPLICATE KEY UPDATE permission_key = VALUES(permission_key)');

@@ -37,7 +37,7 @@ final class CatalogueHttpTest extends TestCase
         try{
             $ready=false;for($i=0;$i<50;$i++){$probe=@stream_socket_client('tcp://'.$host,$errno,$errstr,0.1);if(is_resource($probe)){fclose($probe);$ready=true;break;}usleep(100000);}
             self::assertTrue($ready);
-            foreach(['/catalogue.html','/product.html','/seller.html','/assets/js/catalogue.js','/assets/js/seller.js','/assets/css/catalogue.css'] as $path)self::assertSame(200,$call('GET',$path)[0]);
+            foreach(['/cart.html','/assets/js/shopping.js','/assets/css/shopping.css','/catalogue.html','/product.html','/seller.html','/assets/js/catalogue.js','/assets/js/seller.js','/assets/css/catalogue.css'] as $path)self::assertSame(200,$call('GET',$path)[0]);
             self::assertSame(200,$call('GET','/api/v1/catalogue/taxonomy')[0]);
             self::assertSame(401,$call('GET','/api/v1/seller/products')[0]);
             [$status,$login]=$call('POST','/api/v1/auth/login',['email'=>$email,'password'=>$pass]);self::assertSame(200,$status);$token=$login['access_token'];
@@ -49,12 +49,31 @@ final class CatalogueHttpTest extends TestCase
             self::assertSame(204,$call('POST','/api/v1/seller/stock',['product_id'=>$id,'variant_id'=>$variant['id'],'quantity'=>9],$token)[0]);
             [$status,$detail]=$call('GET','/api/v1/catalogue/product?id='.$id);self::assertSame(200,$status);self::assertSame(9,(int)$detail['available']);
             self::assertSame(1,$call('GET','/api/v1/catalogue/products?category='.$category.'&in_stock=1')[1]['total']);
+            self::assertSame(401,$call('GET','/api/v1/cart')[0]);
+            self::assertSame(403,$call('GET','/api/v1/admin/coupons',null,$token)[0]);
+            self::assertSame('0.00',$call('GET','/api/v1/cart',null,$token)[1]['total']);
+            self::assertSame(200,$call('POST','/api/v1/wishlist/items',['product_id'=>$id],$token)[0]);
+            self::assertCount(1,$call('GET','/api/v1/wishlist',null,$token)[1]['items']);
+            [$status,$cart]=$call('POST','/api/v1/wishlist/move',['product_id'=>$id,'variant_id'=>$variant['id'],'quantity'=>2],$token);
+            self::assertSame(200,$status);self::assertSame('80.00',$cart['total']);
+            self::assertSame([],$call('GET','/api/v1/wishlist',null,$token)[1]['items']);
+            [$status,$cart]=$call('PUT','/api/v1/cart/items',['variant_id'=>$variant['id'],'quantity'=>3,'price'=>'0.01'],$token);
+            self::assertSame(200,$status);self::assertSame('120.00',$cart['total']);
+            self::assertSame(422,$call('POST','/api/v1/cart/items',['variant_id'=>$variant['id'],'quantity'=>9],$token)[0]);
+            self::assertSame(9,(int)$call('GET','/api/v1/catalogue/product?id='.$id)[1]['available']);
+            self::assertSame(200,$call('DELETE','/api/v1/cart/items',['variant_id'=>$variant['id']],$token)[0]);
+            self::assertSame('0.00',$call('GET','/api/v1/cart',null,$token)[1]['total']);
+            self::assertSame(200,$call('POST','/api/v1/cart/items',['variant_id'=>$variant['id'],'quantity'=>1],$token)[0]);
+            self::assertSame(422,$call('POST','/api/v1/cart/coupon',['code'=>'NOTFOUND-'.$suffix],$token)[0]);
+            self::assertSame(200,$call('DELETE','/api/v1/cart/coupon',null,$token)[0]);
             $png=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX1sAAAAASUVORK5CYII=',true);
             [$status,$image]=$call('POST','/api/v1/seller/image?product_id='.$id,$png,$token,'image/png');self::assertSame(201,$status);
             [$status,,$imageBody]=$call('GET','/api/v1/catalogue/image?id='.$image['id']);self::assertSame(200,$status);self::assertSame($png,$imageBody);
             self::assertSame(204,$call('DELETE','/api/v1/seller/product',['id'=>$id],$token)[0]);
             self::assertSame(404,$call('GET','/api/v1/catalogue/product?id='.$id)[0]);self::assertSame(404,$call('GET','/api/v1/catalogue/image?id='.$image['id'])[0]);
             self::assertSame(200,$call('GET','/api/v1/seller/product?id='.$id,null,$token)[0]);
+            self::assertFalse($call('GET','/api/v1/cart',null,$token)[1]['valid']);
+            self::assertSame(200,$call('DELETE','/api/v1/cart/items',['variant_id'=>$variant['id']],$token)[0]);
         }finally{
             proc_terminate($proc);proc_close($proc);unlink($log);
             $pdo->prepare('DELETE p FROM products p JOIN sellers s ON s.id=p.seller_id WHERE s.user_id=:id')->execute(['id'=>$owner]);

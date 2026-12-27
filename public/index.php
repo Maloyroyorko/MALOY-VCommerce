@@ -106,4 +106,26 @@ foreach ([
         return $middleware->handle($r,$permission,static fn(Request $req,int $id): Response => $catalogueController()->handle($req,$action,$id));
     });
 }
+foreach ([
+    ['GET','/api/v1/cart','shopping.own','cart.read'],
+    ['POST','/api/v1/cart/items','shopping.own','cart.add'],
+    ['PUT','/api/v1/cart/items','shopping.own','cart.update'],
+    ['DELETE','/api/v1/cart/items','shopping.own','cart.remove'],
+    ['POST','/api/v1/cart/coupon','shopping.own','coupon.apply'],
+    ['DELETE','/api/v1/cart/coupon','shopping.own','coupon.clear'],
+    ['GET','/api/v1/wishlist','shopping.own','wish.read'],
+    ['POST','/api/v1/wishlist/items','shopping.own','wish.add'],
+    ['DELETE','/api/v1/wishlist/items','shopping.own','wish.remove'],
+    ['POST','/api/v1/wishlist/move','shopping.own','wish.move'],
+    ['GET','/api/v1/admin/coupons','shopping.coupons.manage','coupons.read'],
+    ['POST','/api/v1/admin/coupons','shopping.coupons.manage','coupons.save'],
+] as [$method,$path,$permission,$action]){
+    $router->add($method,$path,static function(Request $r)use($database,$permission,$action):Response{
+        $pdo=$database->connection();
+        $middleware=new \MaloyVCommerce\Core\Http\PermissionMiddleware(
+            new SessionService($pdo),new \MaloyVCommerce\Services\Auth\PermissionService($pdo));
+        $controller=new \MaloyVCommerce\Controllers\ShoppingController(new \MaloyVCommerce\Services\Shopping\ShoppingService($pdo));
+        return $middleware->handle($r,$permission,static fn(Request $req,int $id):Response=>$controller->handle($req,$id,$action));
+    });
+}
 (new Application($router, $config, $logger, $database))->run(Request::fromGlobals());

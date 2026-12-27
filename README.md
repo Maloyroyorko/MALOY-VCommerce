@@ -14,7 +14,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M01 | Project foundation | Acceptance pending |
 | M02 | Authentication and user management | Development acceptance passed |
 | M03 | Product catalogue | Development acceptance passed |
-| M04 | Cart and wishlist | Not started |
+| M04 | Cart and wishlist | Implemented; CI verification pending |
 | M05 | Checkout and payments | Not started |
 | M06 | Seller/admin | Planned |
 | M07 | REST API | Planned |
@@ -63,6 +63,10 @@ See [M03 implementation and acceptance](docs/M03-IMPLEMENTATION-STATUS.md).
 | M03.8 | REST API | Passed |
 | M03.9 | Synthetic product seed | Passed |
 | M03.10 | Regression and HTTP acceptance | 32 tests, 323 assertions passed |
+
+## M04 task status
+
+See [M04 implementation and acceptance](docs/M04-IMPLEMENTATION-STATUS.md).
 
 ## Technology baseline
 
@@ -190,7 +194,26 @@ Open `/catalogue.html` for the storefront, `/product.html?id=ID` for product det
 | POST | /api/v1/admin/catalogue/category | Category create/update |
 | POST | /api/v1/admin/catalogue/brand | Brand create/update |
 
-Prices are decimal strings in BDT. Every product needs at least one active variant to appear in the public catalogue; price filters apply to base product prices. Inventory is variant-specific, reserved units are excluded from public availability, and stock cannot be set below reservations. Images are size-limited JPEG/PNG database blobs, served only through scoped routes with declared MIME and no sniffing; no arbitrary file paths or external URL fetches are accepted. Limit: 512 KiB, 2048×2048, six images per product. Full cart/checkout and seller stores are later work.
+Prices are decimal strings in BDT. Every product needs at least one active variant to appear in the public catalogue; price filters apply to base product prices. Inventory is variant-specific, reserved units are excluded from public availability, and stock cannot be set below reservations. Images are size-limited JPEG/PNG database blobs, served only through scoped routes with declared MIME and no sniffing; no arbitrary file paths or external URL fetches are accepted. Limit: 512 KiB, 2048×2048, six images per product. Checkout and full seller stores are later work.
+
+## Cart and wishlist (M04)
+
+Run migrations and role seeding after updating. Open `/catalogue.html`, choose a product and sign in from its product page to add to cart or wishlist. Open `/cart.html` to edit quantities, remove products, apply/remove a coupon and move a saved product into the cart. Reauthenticate on navigation.
+
+All routes below require a bearer token. Customer identity is taken from the session; prices and totals come from the database.
+
+| Method | Path | JSON input |
+|---|---|---|
+| GET | /api/v1/cart | — |
+| POST, PUT | /api/v1/cart/items | variant_id, quantity (increment / replace) |
+| DELETE | /api/v1/cart/items | variant_id |
+| POST, DELETE | /api/v1/cart/coupon | code (POST) |
+| GET | /api/v1/wishlist | — |
+| POST, DELETE | /api/v1/wishlist/items | product_id |
+| POST | /api/v1/wishlist/move | product_id, variant_id, quantity |
+| GET, POST | /api/v1/admin/coupons | Administrator only; code, kind, amount_minor, optional minimum_minor, maximum_discount_minor, active, starts_at, ends_at (POST) |
+
+Prices are exact decimal BDT strings; quantities 1–99. Fixed coupon amounts are minor units; percent amounts are basis points. Coupon validity and live pricing are recalculated server-side. Cart stock is not reserved; checkout must revalidate the cart. Coupon redemption and payment/order processing remain M05.
 
 ## Tests
 
