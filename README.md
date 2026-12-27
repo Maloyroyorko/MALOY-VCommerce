@@ -13,7 +13,7 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M00 | Architecture and specification | Defined |
 | M01 | Project foundation | Acceptance pending |
 | M02 | Authentication and user management | Development acceptance passed |
-| M03 | Product catalogue | Not started |
+| M03 | Product catalogue | Implemented; CI pending |
 | M04 | Cart and wishlist | Not started |
 | M05 | Checkout and payments | Not started |
 | M06 | Seller/admin | Planned |
@@ -140,6 +140,40 @@ All token requests return a generic accepted response. Request verification afte
 | GET | /api/v1/admin/summary | administrator permission required |
 
 Profile and address operations use the authenticated user's identity, never a user ID from the request body. PUT replaces the editable fields. Run the role seeder after updating existing installations. Open /account.html for the browser account centre. Tokens remain in memory, so a page reload requires login again. Set DB_HOST=127.0.0.1 for non-Docker local setup.
+
+## Product catalogue (M03)
+
+The original architecture plan specifies categories, brands, products, variants, images, inventory and stock movements. M03 includes these persistent tables plus a minimal seller identity mapping to verified users. Full seller stores and membership remain M06.
+
+After updating, run migrations and the role seeder again. For optional synthetic products in a local/test environment:
+
+```bash
+php bin/migrate.php
+php bin/seed-roles.php
+php bin/seed-catalogue.php
+```
+
+The synthetic seeder creates three sample listings with variants and stock, using an internally generated fixture password (not published). Seeded listings have no image until an operator adds one. To approve an existing verified account, a local database operator may run `php bin/grant-catalogue-role.php EMAIL seller` or use `administrator` for taxonomy management. Public registration never grants those roles. The CLI is not exposed over HTTP.
+
+Open `/catalogue.html` for the storefront, `/product.html?id=ID` for product details and `/seller.html` for the protected catalogue workspace. The browser reauthenticates after reload; tokens remain in memory.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /api/v1/catalogue/taxonomy | Active categories and brands |
+| GET | /api/v1/catalogue/products | Search, category/brand, min/max base price, in_stock, sort, page, limit |
+| GET | /api/v1/catalogue/product?id=ID | Active product, variants and available stock |
+| GET | /api/v1/catalogue/image?id=ID | Public product image |
+| GET | /api/v1/seller/products | Own listings including drafts |
+| GET | /api/v1/seller/product?id=ID | Own product details |
+| POST, DELETE | /api/v1/seller/product | Create/update or archive own product |
+| POST | /api/v1/seller/variant | Create/update variant for own product |
+| POST | /api/v1/seller/stock | Set own variant stock; append movement |
+| GET, POST, DELETE | /api/v1/seller/image | Own image read, raw image upload, deletion |
+| GET | /api/v1/admin/catalogue/taxonomy | All taxonomy |
+| POST | /api/v1/admin/catalogue/category | Category create/update |
+| POST | /api/v1/admin/catalogue/brand | Brand create/update |
+
+Prices are decimal strings in BDT. Every product needs at least one active variant to appear in the public catalogue; price filters apply to base product prices. Inventory is variant-specific, reserved units are excluded from public availability, and stock cannot be set below reservations. Images are size-limited JPEG/PNG database blobs, served only through scoped routes with declared MIME and no sniffing; no arbitrary file paths or external URL fetches are accepted. Limit: 512 KiB, 2048×2048, six images per product. Full cart/checkout and seller stores are later work.
 
 ## Tests
 

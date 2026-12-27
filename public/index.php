@@ -75,4 +75,35 @@ foreach ([
     });
 }
 
+$catalogueController = static fn() => new \MaloyVCommerce\Controllers\CatalogueController(
+    new \MaloyVCommerce\Services\Catalogue\CatalogueService($database->connection()));
+foreach ([
+    ['GET','/api/v1/catalogue/taxonomy','taxonomy'],
+    ['GET','/api/v1/catalogue/products','list'],
+    ['GET','/api/v1/catalogue/product','detail'],
+    ['GET','/api/v1/catalogue/image','image'],
+] as [$method,$path,$action]) {
+    $router->add($method,$path,static fn(Request $r): Response => $catalogueController()->handle($r,$action));
+}
+foreach ([
+    ['GET','/api/v1/seller/products','catalogue.manage.own','list'],
+    ['GET','/api/v1/seller/product','catalogue.manage.own','detail'],
+    ['POST','/api/v1/seller/product','catalogue.manage.own','product.save'],
+    ['DELETE','/api/v1/seller/product','catalogue.manage.own','archive'],
+    ['POST','/api/v1/seller/variant','catalogue.manage.own','variant.save'],
+    ['POST','/api/v1/seller/stock','catalogue.manage.own','stock'],
+    ['GET','/api/v1/seller/image','catalogue.manage.own','image'],
+    ['POST','/api/v1/seller/image','catalogue.manage.own','image.add'],
+    ['DELETE','/api/v1/seller/image','catalogue.manage.own','image.delete'],
+    ['GET','/api/v1/admin/catalogue/taxonomy','catalogue.taxonomy.manage','taxonomy.all'],
+    ['POST','/api/v1/admin/catalogue/category','catalogue.taxonomy.manage','category.save'],
+    ['POST','/api/v1/admin/catalogue/brand','catalogue.taxonomy.manage','brand.save'],
+] as [$method,$path,$permission,$action]) {
+    $router->add($method,$path,static function(Request $r) use($database,$catalogueController,$permission,$action): Response {
+        $pdo=$database->connection();
+        $middleware=new \MaloyVCommerce\Core\Http\PermissionMiddleware(
+            new SessionService($pdo),new \MaloyVCommerce\Services\Auth\PermissionService($pdo));
+        return $middleware->handle($r,$permission,static fn(Request $req,int $id): Response => $catalogueController()->handle($req,$action,$id));
+    });
+}
 (new Application($router, $config, $logger, $database))->run(Request::fromGlobals());
