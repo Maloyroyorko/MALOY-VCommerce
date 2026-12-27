@@ -129,6 +129,26 @@ final class IdentityWorkflowTest extends TestCase
         self::assertCount(1, glob($this->mail . '/*.json'));
     }
 
+    public function testResetExpiryAndNewRequestRevokesPriorToken(): void
+    {
+        [$email,$id] = $this->verified();
+        $r = $this->recovery();
+        $r->request($email,'reset');
+        $old = $this->message($email,'reset');
+        $this->pdo->prepare('UPDATE password_reset_tokens SET expires_at=CURRENT_TIMESTAMP - INTERVAL 1 SECOND, created_at=CURRENT_TIMESTAMP - INTERVAL 61 SECOND WHERE user_id=:id')->execute(['id'=>$id]);
+        self::assertFalse($r->consume($old,'reset',self::NEW));
+        $r->request($email,'reset');
+        $new = null;
+        foreach (glob($this->mail . '/*.json') ?: [] as $file) {
+            $data = json_decode(file_get_contents($file),true);
+            if ($data['purpose'] === 'reset' && $data['token'] !== $old) $new = $data['token'];
+        }
+        self::assertIsString($new);
+        self::assertFalse($r->consume($old,'reset',self::NEW));
+        self::assertTrue($r->consume($new,'reset',self::NEW));
+        self::assertFalse($r->consume($new,'reset',self::OLD));
+    }
+
     public function testPasswordChangeInvalidatesOutstandingReset(): void
     {
         [$email,$id] = $this->verified();
