@@ -22,8 +22,8 @@ MALOY VCommerce is a multi-role commerce application under active development, d
 | M09 | Document and internal services | Development acceptance passed |
 | M10 | Web security testing | Development acceptance passed |
 | M11 | API security testing | Development acceptance passed |
-| M12 | SSRF security assessment | Implementation submitted; CI pending |
-| M13 | Resource limits and concurrency testing | Planned |
+| M12 | SSRF security assessment | Development acceptance passed |
+| M13 | Resource limits and concurrency testing | Awaiting approval |
 | M14 | Combined security scenarios | Planned |
 | M15 | Security regression | Planned |
 | M16 | Patched application | Planned |
@@ -206,7 +206,22 @@ M12 requires approval.
 
 ## M12 task status
 
-See [M12 internal service boundary and acceptance](docs/M12-IMPLEMENTATION-STATUS.md). CI verification pending; M13 remains gated.
+See [M12 internal service boundary and acceptance](docs/M12-IMPLEMENTATION-STATUS.md). | Task | Scope | Status |
+|---|---|---|
+| M12.1 | Trust-boundary and service inventory | Mapped |
+| M12.2 | Fixed destination and protocol | Passed |
+| M12.3 | Request schema and method restrictions | Passed |
+| M12.4 | Internal service authentication | Passed |
+| M12.5 | Response and redirect handling | Passed |
+| M12.6 | Docker network segmentation | Compose policy passed |
+| M12.7 | Egress isolation and least privilege | Private worker IPv4 check passed; host/IPv6 review pending |
+| M12.8 | Bounded local regression tests | Passed |
+| M12.9 | Docker boundary acceptance | Isolated worker runtime passed |
+| M12.10 | Full regression and CI | 63 tests, 4692 assertions passed |
+
+[GitHub Actions run 52132580150](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52132580150) on implementation commit `28fd0358451124e6011e8b979c620951fc077948`: success. PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. **63 tests, 4692 assertions passed** in 32.338 seconds. Composer validation, normalized Compose policy, actual isolated document worker runtime, authenticated render and unauthorized denial, absence of an IPv4 default route on the private peer, and Nginx syntax all passed.
+
+M13 requires approval.
 
 ## Technology baseline
 
@@ -410,7 +425,7 @@ vendor/bin/phpunit
 
 For MySQL integration tests, configure a disposable MySQL 8.4 database and set `DB_INTEGRATION_TESTS=1`.
 
-Latest development acceptance: [CI run 52131164168](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52131164168), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 58 tests and 4674 assertions passed; Composer, Compose configuration and isolated Nginx syntax passed. Interactive browser and full deployment acceptance remain pending.
+Latest development acceptance: [CI run 52132580150](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52132580150), PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. All 63 tests and 4692 assertions passed; Composer, Compose network policy, isolated document worker runtime and Nginx syntax passed. Interactive browser and full commerce deployment acceptance remain pending.
 
 ## Repository map
 

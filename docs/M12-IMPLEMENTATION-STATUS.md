@@ -1,6 +1,6 @@
 # M12 — SSRF defensive assessment
 
-Status: implementation submitted for CI. Do not mark acceptance passed until the new workflow succeeds.
+Status: **development acceptance passed**. M13 awaits approval.
 
 Credit: Maloy Roy Orko – Web Security Insights.
 
@@ -31,16 +31,20 @@ All three application-side bridges (frontnet, appnet, documentnet) are internal.
 
 | Task | Scope | Status |
 |---|---|---|
-| M12.1 | Trust-boundary and service inventory | Implemented |
-| M12.2 | Fixed destination and protocol | Implemented |
-| M12.3 | Request schema and method restrictions | Implemented |
-| M12.4 | Internal service authentication | Implemented |
-| M12.5 | Response and redirect handling | Implemented |
-| M12.6 | Docker network segmentation | Implemented |
-| M12.7 | Egress isolation and least privilege | Implemented |
-| M12.8 | Bounded local regression tests | Submitted |
-| M12.9 | Docker boundary acceptance | Submitted |
-| M12.10 | Full regression and CI | Pending |
+| M12.1 | Trust-boundary and service inventory | Mapped |
+| M12.2 | Fixed destination and protocol | Passed |
+| M12.3 | Request schema and method restrictions | Passed |
+| M12.4 | Internal service authentication | Passed |
+| M12.5 | Response and redirect handling | Passed |
+| M12.6 | Docker network segmentation | Compose policy passed |
+| M12.7 | Egress isolation and least privilege | Private worker IPv4 check passed; host/IPv6 review pending |
+| M12.8 | Bounded local regression tests | Passed |
+| M12.9 | Docker boundary acceptance | Isolated worker runtime passed |
+| M12.10 | Full regression and CI | 63 tests, 4692 assertions passed |
+
+## Verified acceptance evidence
+
+[GitHub Actions run 52132580150](https://github.com/Maloyroyorko/MALOY-VCommerce/actions/runs/52132580150) on implementation commit `28fd0358451124e6011e8b979c620951fc077948`: success. PHP 8.4.29, MySQL 8.4.13, PHPUnit 11.5.58. **63 tests, 4692 assertions passed** in 32.338 seconds. Composer validation, normalized Compose policy, actual isolated document worker runtime, authenticated render and unauthorized denial, absence of an IPv4 default route on the private peer, and Nginx syntax all passed.
 
 ## Limits
 
