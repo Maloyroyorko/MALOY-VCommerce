@@ -8,7 +8,8 @@ web = [topic for topic in topics if topic["group"] == "Web"]
 assert [topic["id"] for topic in web] == [f"W{i:02}" for i in range(1, 11)]
 cases = {}
 for case in ET.parse(sys.argv[1]).iter("testcase"):
-    name = (case.get("classname") or case.get("class") or "") + "::" + case.get("name", "")
+    class_name = case.get("class") or case.get("classname") or ""
+    name = class_name.replace(".", "\\") + "::" + case.get("name", "")
     cases.setdefault(name, []).append(case)
 
 for topic in web:
