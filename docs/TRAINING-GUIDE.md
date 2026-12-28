@@ -19,6 +19,8 @@ docker compose -p maloy-vcommerce exec app php bin/seed-catalogue.php
 
 Open `http://127.0.0.1:8080/` and navigate to Training dashboard. Register disposable customer accounts via Account centre and follow the private operator mailbox procedure in the [walkthrough](WALKTHROUGH.md). Use a separate approved seller/administrator account only when the local operator has granted the appropriate role. No default administrator credential is distributed.
 
+The [local training architecture](TRAINING-ARCHITECTURE.md) documents the dedicated fixture guard, synthetic catalogue manifest and read-only verification command.
+
 ## Learning objectives
 
 | Objective | Application page | Expected defensive behaviour |

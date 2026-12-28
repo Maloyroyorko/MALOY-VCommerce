@@ -123,6 +123,7 @@ The automated checks cover PHP/MySQL integration, an actual Docker deployment, l
 | [Installation](docs/INSTALLATION.md) | Docker, Linux/Kali, Windows, native PHP/MySQL, configuration and operation |
 | [Walkthrough](docs/WALKTHROUGH.md) | Guided application workflows using synthetic accounts and data |
 | [Training guide](docs/TRAINING-GUIDE.md) | Defensive learning objectives and progress tracking |
+| [Training architecture](docs/TRAINING-ARCHITECTURE.md) | Local service boundaries, synthetic fixture setup and read-only verification |
 | [Live verification exercises](docs/VERIFICATION-EXERCISES.md) | Six fixed, read-only checks against the real running local application |
 | [OWASP curriculum](docs/SECURITY-CURRICULUM.md) | 25 guided Web/API and focused security topics (workflow, verification or review) |
 | [Windows acceptance](docs/WINDOWS-ACCEPTANCE.md) | Native Docker Desktop validation checklist |

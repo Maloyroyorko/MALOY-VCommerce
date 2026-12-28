@@ -40,7 +40,7 @@ jobs:
           cp .env.example .env
           trap 'rm -f .env' EXIT
           docker compose --profile document-service --profile checkout-worker config --quiet
-          docker compose --profile document-service --profile checkout-worker config --format json | php tests/fixtures/check-compose-boundaries.php
+          docker compose --profile document-service --profile checkout-worker config --format json | php tests/fixtures/check-compose-boundaries.php --self-test
       - name: Verify isolated document worker runtime
         env:
           DB_PASSWORD: fixture-config-only
@@ -100,6 +100,10 @@ jobs:
           test "$(stat -c %a .env)" = 600
           before=$(sha256sum .env)
           bash install.sh install
+          docker compose -p maloy-vcommerce exec -T app php bin/verify-training-fixtures.php
+          docker compose -p maloy-vcommerce exec -T app php bin/seed-catalogue.php
+          docker compose -p maloy-vcommerce exec -T app php bin/verify-training-fixtures.php
+          if docker compose -p maloy-vcommerce exec -T -e APP_ENV=production app php bin/seed-catalogue.php; then echo 'Production fixture seeding was not refused'; exit 1; fi
           test "$before" = "$(sha256sum .env)"
           bash install.sh status
           docker compose -p maloy-vcommerce exec -T app php bin/migrate.php | grep -Fx 'No pending migrations.'
@@ -113,6 +117,7 @@ jobs:
           bash install.sh stop
           bash install.sh start
           curl --noproxy '*' -fsS 'http://127.0.0.1:8080/api/v1/catalogue/products' | python3 -c 'import sys,json; assert json.load(sys.stdin)["total"]==3'
+          docker compose -p maloy-vcommerce exec -T app php bin/verify-training-fixtures.php
           test "$before" = "$(sha256sum .env)"
           echo 'M18 packaged installer, branding, readiness failure/recovery, lifecycle and persistent synthetic catalogue passed.'
       - name: Upload verified release candidate (not a stable release)

@@ -1,0 +1,24 @@
+# Phase II — Security education development tracker
+
+Credit to: Maloy Roy Orko – Web Security Insights.
+
+This phase concerns bounded local defensive education, not unrestricted exploitation. M00–M18 existing application history remains in the existing implementation records; M16 is removed. Native Windows Docker Desktop runtime and stable publication are still pending.
+
+| Milestone | Scope | Status |
+|---|---|---|
+| M19 | Training architecture and isolation | Implementation submitted; CI pending |
+| M20 | OWASP Web Top 10 education | Planned |
+| M21 | OWASP API Top 10 education | Planned |
+| M22 | OAuth/OIDC security | Planned |
+| M23 | JWT validation | Planned |
+| M24 | Internal service trust boundaries | Planned |
+| M25 | Commerce and price integrity | Planned |
+| M26 | Authentication and authorization | Planned |
+| M27 | Resource and concurrency controls | Planned |
+| M28 | Exercise management | Planned |
+| M29 | Fixture lifecycle | Planned |
+| M30 | Regression testing | Planned |
+| M31 | Documentation and packaging | Planned |
+| M32 | Release acceptance | Planned |
+
+See [training architecture](TRAINING-ARCHITECTURE.md).
