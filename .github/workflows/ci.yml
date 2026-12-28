@@ -59,7 +59,7 @@ jobs:
           nginx:1.27-alpine nginx -t
       - name: Validate training progress model and prepare browser fixture
         run: |
-          node --test tests/fixtures/lab-progress.test.cjs
+          node --test tests/fixtures/lab-progress.test.cjs tests/fixtures/curriculum.test.cjs
           npm --prefix "$RUNNER_TEMP/m17-browser" install --no-save --no-package-lock --ignore-scripts playwright@1.55.0
       - name: Verify deployed Web and API regression on disposable Compose
         timeout-minutes: 8

@@ -21,7 +21,7 @@ MALOY VCommerce brings together a real storefront, persistent commerce workflows
 | REST API | Versioned JSON API, documented request/response contracts and bearer sessions |
 | Identity provider | Local authorization code flow, PKCE, consent, discovery and signed ID tokens |
 | Documents | Private text notes and generated test invoices; optional isolated rendering service |
-| Training | Local learning dashboard, six live HTTP verification exercises, audit events and synthetic fixtures |
+| Training | Local learning dashboard, six live HTTP verification exercises, 25 guided security topics, audit events and synthetic fixtures |
 
 Built with PHP 8.4, MySQL 8.4, HTML, CSS, JavaScript, Nginx, Docker Compose and PHPUnit.
 
@@ -85,6 +85,7 @@ The update action rebuilds your local source; it does not download new code. Sto
 | Document centre | `/documents.html` |
 | Training dashboard | `/lab.html` |
 | Live verification exercises | `/verification.html` |
+| Web and API security curriculum | `/curriculum.html` |
 
 The [walkthrough](docs/WALKTHROUGH.md) explains how to register a local account, verify email, explore catalogue and shopping workflows, configure optional local payments and identity, and use the protected workspaces. The repository does not distribute a default administrator password.
 
@@ -123,6 +124,7 @@ The automated checks cover PHP/MySQL integration, an actual Docker deployment, l
 | [Walkthrough](docs/WALKTHROUGH.md) | Guided application workflows using synthetic accounts and data |
 | [Training guide](docs/TRAINING-GUIDE.md) | Defensive learning objectives and progress tracking |
 | [Live verification exercises](docs/VERIFICATION-EXERCISES.md) | Six fixed, read-only checks against the real running local application |
+| [OWASP curriculum](docs/SECURITY-CURRICULUM.md) | 25 guided Web/API and focused security topics (workflow, verification or review) |
 | [Windows acceptance](docs/WINDOWS-ACCEPTANCE.md) | Native Docker Desktop validation checklist |
 | [Release notes](docs/RELEASE-NOTES.md) | Version features and acceptance limitations |
 

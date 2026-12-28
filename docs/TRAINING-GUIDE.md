@@ -38,6 +38,10 @@ Optional local test payments and OIDC remain disabled by default. Follow the [wa
 
 From the training dashboard open **Live verification exercises** and run the six fixed read-only HTTP checks. See [VERIFICATION-EXERCISES.md](VERIFICATION-EXERCISES.md) for the expected responses and limitations. These observations are separate from the self-reported learning checklist.
 
+## Web and API curriculum
+
+Open **OWASP curriculum** from the training dashboard. The 25 topic cards map ten Web categories, ten API categories and five focused topics to real workflows, live observations or documentation review. See [SECURITY-CURRICULUM.md](SECURITY-CURRICULUM.md). Completion is self-reported and separate from the dashboard checklist.
+
 ## Progress and reset
 
 The dashboard stores only the completed objective identifiers in browser local storage under a versioned key. No accounts, credentials, tokens or commerce data are stored by the checklist. Completion is self-reported and persists across reloads in the same browser/origin; it is not shared across users or devices. If browser storage is unavailable, it remains in page memory only.

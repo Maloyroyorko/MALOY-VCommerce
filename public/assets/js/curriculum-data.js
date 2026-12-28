@@ -1,0 +1,235 @@
+'use strict';
+(()=>{
+ const topics=[
+  {
+    "id": "W01",
+    "group": "Web",
+    "title": "Broken Access Control",
+    "kind": "Workflow",
+    "path": "/account.html",
+    "task": "Use two separately registered synthetic accounts. Review which records each account sees in its own account centre; sign out before changing accounts.",
+    "expected": "Each account displays its own records; role grants remain local-operator controlled."
+  },
+  {
+    "id": "W02",
+    "group": "Web",
+    "title": "Security Misconfiguration",
+    "kind": "Live check",
+    "path": "/verification.html",
+    "task": "Run the live header and readiness checks in the verification workspace; review Docker publishing configuration in the installation guide.",
+    "expected": "Only the documented loopback ingress is published; expected HTTP headers are present."
+  },
+  {
+    "id": "W03",
+    "group": "Web",
+    "title": "Software Supply Chain Failures",
+    "kind": "Review",
+    "path": "/lab.html",
+    "task": "Review the repository Composer manifest, Dockerfiles and CI dependency installation steps. Note which dependencies or images have not been pinned by digest.",
+    "expected": "A dependency inventory and documented provenance gaps; no claim of complete supply-chain assurance."
+  },
+  {
+    "id": "W04",
+    "group": "Web",
+    "title": "Cryptographic Failures",
+    "kind": "Workflow",
+    "path": "/oidc-callback.html",
+    "task": "Enable the optional local identity demo using the walkthrough. Review signature verification status and the consent result using your synthetic account.",
+    "expected": "The demo verifies the signed identity token and claims; independent cryptographic review remains outside this exercise."
+  },
+  {
+    "id": "W05",
+    "group": "Web",
+    "title": "Injection",
+    "kind": "Workflow",
+    "path": "/catalogue.html",
+    "task": "Search the catalogue using ordinary product names, punctuation and Unicode text. Review normal results and how text is displayed.",
+    "expected": "Search input remains data; ordinary text renders as text. This is not comprehensive injection testing."
+  },
+  {
+    "id": "W06",
+    "group": "Web",
+    "title": "Insecure Design",
+    "kind": "Workflow",
+    "path": "/checkout.html",
+    "task": "Place a synthetic order after saving an address. Compare the recorded order total and reservation status with the shopping workflow.",
+    "expected": "Totals and order state are controlled by the server; no real payments."
+  },
+  {
+    "id": "W07",
+    "group": "Web",
+    "title": "Authentication Failures",
+    "kind": "Workflow",
+    "path": "/account.html",
+    "task": "Register and verify your own disposable account, sign in, change its password and sign in again.",
+    "expected": "Verification is required; password change revokes previous sessions."
+  },
+  {
+    "id": "W08",
+    "group": "Web",
+    "title": "Software or Data Integrity Failures",
+    "kind": "Workflow",
+    "path": "/documents.html",
+    "task": "Generate an invoice for your own paid local test order and compare the order amount with the document.",
+    "expected": "The generated invoice reflects the recorded paid order; build provenance remains a separate review."
+  },
+  {
+    "id": "W09",
+    "group": "Web",
+    "title": "Security Logging and Alerting Failures",
+    "kind": "Workflow",
+    "path": "/account.html",
+    "task": "Review your account's recent activity after a normal sign-in and logout. Record event types, not identifiers or secrets.",
+    "expected": "Account activity is recorded. Central alerting and retention require separate operational review."
+  },
+  {
+    "id": "W10",
+    "group": "Web",
+    "title": "Mishandling of Exceptional Conditions",
+    "kind": "Live check",
+    "path": "/verification.html",
+    "task": "Review the application's readiness and authentication-boundary observations when the local services are available.",
+    "expected": "Expected status and generic authentication error are returned; comprehensive fault testing is outside this exercise."
+  },
+  {
+    "id": "A01",
+    "group": "API",
+    "title": "Broken Object Level Authorization",
+    "kind": "Workflow",
+    "path": "/account.html",
+    "task": "Use separately registered disposable accounts to create their own addresses. View each account's own address list after signing in normally.",
+    "expected": "Own-record views are scoped to the authenticated account."
+  },
+  {
+    "id": "A02",
+    "group": "API",
+    "title": "Broken Authentication",
+    "kind": "Live check",
+    "path": "/verification.html",
+    "task": "Run the fixed authentication-boundary check, then sign in and sign out through your own account centre.",
+    "expected": "The unauthenticated contract requires authentication; normal authorized lifecycle works."
+  },
+  {
+    "id": "A03",
+    "group": "API",
+    "title": "Broken Object Property Level Authorization",
+    "kind": "Workflow",
+    "path": "/account.html",
+    "task": "Save a synthetic profile using the documented editable fields. Review the displayed profile and the documented request schema in OpenAPI.",
+    "expected": "Only the documented profile fields are editable; broader response review remains necessary."
+  },
+  {
+    "id": "A04",
+    "group": "API",
+    "title": "Unrestricted Resource Consumption",
+    "kind": "Review",
+    "path": "/catalogue.html",
+    "task": "Browse the catalogue normally and review its documented pagination and document limits. Do not stress the local service.",
+    "expected": "Pagination and upload limits are documented; production capacity is not established."
+  },
+  {
+    "id": "A05",
+    "group": "API",
+    "title": "Broken Function Level Authorization",
+    "kind": "Workflow",
+    "path": "/management.html",
+    "task": "Review the customer, seller and administrator workspaces using distinct operator-approved synthetic accounts and normal sign-in.",
+    "expected": "The API and management interfaces distinguish roles and permissions."
+  },
+  {
+    "id": "A06",
+    "group": "API",
+    "title": "Unrestricted Access to Sensitive Business Flows",
+    "kind": "Workflow",
+    "path": "/checkout.html",
+    "task": "Complete one ordinary synthetic order and review its state and order history. Compare recorded reservation and settlement behavior.",
+    "expected": "Order states and settlement are bounded; no abuse automation or real transactions."
+  },
+  {
+    "id": "A07",
+    "group": "API",
+    "title": "Server Side Request Forgery",
+    "kind": "Review",
+    "path": "/documents.html",
+    "task": "Review optional renderer architecture in the installation and document guides; generate your own local test invoice through the normal document workflow.",
+    "expected": "The renderer uses a designated private service boundary with no public port; arbitrary destinations are not supported."
+  },
+  {
+    "id": "A08",
+    "group": "API",
+    "title": "Security Misconfiguration",
+    "kind": "Live check",
+    "path": "/verification.html",
+    "task": "Run the local API metadata and cache policy checks and review loopback configuration.",
+    "expected": "Expected version and no-store policy; full deployment review remains separate."
+  },
+  {
+    "id": "A09",
+    "group": "API",
+    "title": "Improper Inventory Management",
+    "kind": "Review",
+    "path": "/api/v1/meta",
+    "task": "View the API metadata and compare the documented version with the checked-in API inventory and OpenAPI contract.",
+    "expected": "Versioned inventory is documented; external deployment inventory is outside scope."
+  },
+  {
+    "id": "A10",
+    "group": "API",
+    "title": "Unsafe Consumption of APIs",
+    "kind": "Review",
+    "path": "/documents.html",
+    "task": "Review the designated document renderer's contract, authentication requirements and bounded output in the repository documentation.",
+    "expected": "The integration is limited to a documented local service; dependency review is separate."
+  },
+  {
+    "id": "F01",
+    "group": "Focus",
+    "title": "OAuth 2.0 and OpenID Connect",
+    "kind": "Workflow",
+    "path": "/oidc-callback.html",
+    "task": "Follow the optional local identity setup and complete a consent decision with your own verified account.",
+    "expected": "Scope selection and explicit consent are reflected in the local identity demo."
+  },
+  {
+    "id": "F02",
+    "group": "Focus",
+    "title": "JWT signature and claims",
+    "kind": "Workflow",
+    "path": "/oidc-callback.html",
+    "task": "Review the local identity demo's token verification result and the documented issuer, audience, expiry and nonce requirements. Do not copy tokens into external services.",
+    "expected": "The demo validates signed identity claims; no token tampering or bypass exercise is included."
+  },
+  {
+    "id": "F03",
+    "group": "Focus",
+    "title": "SSRF trust boundaries",
+    "kind": "Review",
+    "path": "/documents.html",
+    "task": "Review the fixed private-renderer design and generate a synthetic invoice via the supported workflow. Inspect the documented networking evidence in CI.",
+    "expected": "Private renderer access is constrained; there is no arbitrary outbound request facility."
+  },
+  {
+    "id": "F04",
+    "group": "Focus",
+    "title": "Price integrity",
+    "kind": "Workflow",
+    "path": "/cart.html",
+    "task": "Add a synthetic product variant at its displayed price, update its quantity normally, and compare the server-calculated cart and order totals.",
+    "expected": "The recorded price and quantity determine the server total; no payment manipulation."
+  },
+  {
+    "id": "F05",
+    "group": "Focus",
+    "title": "Transaction consistency",
+    "kind": "Review",
+    "path": "/checkout.html",
+    "task": "Complete a single normal local order and review its final state. Read the existing bounded transaction regression evidence in the repository.",
+    "expected": "The documented regression tests cover consistency; the page does not perform concurrent stress or race exploitation."
+  }
+];
+ const ids=new Set(topics.map(t=>t.id));
+ const key='vcommerce-security-curriculum-v1';
+ const read=raw=>{try{const data=JSON.parse(raw);return Array.isArray(data)?[...new Set(data.filter(id=>ids.has(id)))]:[];}catch{return [];}};
+ const api={topics:Object.freeze(topics.map(Object.freeze)),key,read};
+ if(typeof module==='object'&&module.exports)module.exports=api;else globalThis.VCommerceCurriculum=api;
+})();

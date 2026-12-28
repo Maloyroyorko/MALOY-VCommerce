@@ -47,6 +47,23 @@ async function main(){
   assert.equal(await page.locator('[data-result][data-state="ok"]').count(),6);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   console.log('Live verification exercises passed: six real local contract checks.');
+  await page.getByRole('link',{name:'Training dashboard',exact:true}).click();
+  await page.getByRole('link',{name:'OWASP curriculum',exact:true}).click();
+  await page.waitForURL(origin+'/curriculum.html');
+  assert.equal(await page.locator('[data-topic]').count(),25);
+  await page.locator('#curriculum-filter').selectOption('API');
+  assert.equal(await page.locator('[data-topic]').count(),10);
+  await page.locator('[data-topic="A01"] input').check();
+  assert.equal(await page.locator('#curriculum-count').textContent(),'1 / 25');
+  await page.reload();
+  await page.waitForFunction(()=>document.getElementById('curriculum-count').textContent==='1 / 25');
+  assert.equal(await page.locator('[data-topic="A01"] input').isChecked(),true);
+  await page.locator('#curriculum-filter').selectOption('Focus');
+  assert.equal(await page.locator('[data-topic]').count(),5);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#curriculum-reset').click();
+  assert.equal(await page.locator('#curriculum-count').textContent(),'0 / 25');
+  console.log('Security curriculum browser checks passed: 25 topics, filtering, persistence, reset, mobile layout.');
   assert.deepEqual(errors,[]);
   for(const path of ['/account.html','/cart.html','/checkout.html','/seller.html','/management.html','/management.html?mode=admin','/documents.html','/oidc-callback.html']){
    const response=await page.goto(origin+path);assert.equal(response.status(),200,path);
