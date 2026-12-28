@@ -153,7 +153,12 @@
     "kind": "Workflow",
     "path": "/account.html",
     "task": "Use separately registered disposable accounts to create their own addresses. View each account's own address list after signing in normally.",
-    "expected": "Own-record views are scoped to the authenticated account."
+    "expected": "Own-record views are scoped to the authenticated account.",
+    "fixture": "Two independent disposable customers, their own addresses and a synthetic order.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\CheckoutTest::testPrivateDocumentsAndPaidInvoiceOverHttp"
+    ],
+    "limit": "Selected address, order and document ownership; not every resource/action pair."
   },
   {
     "id": "A02",
@@ -162,7 +167,12 @@
     "kind": "Live check",
     "path": "/verification.html",
     "task": "Run the fixed authentication-boundary check, then sign in and sign out through your own account centre.",
-    "expected": "The unauthenticated contract requires authentication; normal authorized lifecycle works."
+    "expected": "The unauthenticated contract requires authentication; normal authorized lifecycle works.",
+    "fixture": "One verified synthetic account with ordinary login and logout.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\IdentityHttpTest::testRealHttpIdentityWorkflow"
+    ],
+    "limit": "Selected session lifecycle and authentication boundary; deployment TLS and account-level throttling review remain."
   },
   {
     "id": "A03",
@@ -171,7 +181,13 @@
     "kind": "Workflow",
     "path": "/account.html",
     "task": "Save a synthetic profile using the documented editable fields. Review the displayed profile and the documented request schema in OpenAPI.",
-    "expected": "Only the documented profile fields are editable; broader response review remains necessary."
+    "expected": "Only the documented profile fields are editable; broader response review remains necessary.",
+    "fixture": "Synthetic profile with ordinary display name and optional fields.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\IdentityHttpTest::testRealHttpIdentityWorkflow",
+      "MaloyVCommerce\\Tests\\Unit\\ApiEducationTest::testSyntheticProfileContract"
+    ],
+    "limit": "Selected profile request and response fields; not all seller/admin DTOs."
   },
   {
     "id": "A04",
@@ -180,7 +196,14 @@
     "kind": "Review",
     "path": "/catalogue.html",
     "task": "Browse the catalogue normally and review its documented pagination and document limits. Do not stress the local service.",
-    "expected": "Pagination and upload limits are documented; production capacity is not established."
+    "expected": "Pagination and upload limits are documented; production capacity is not established.",
+    "fixture": "One in-process UTF-8 JSON fixture and a fixed rate-limit response.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Unit\\ApiContractTest::testBoundedJsonSizeAndDepth",
+      "MaloyVCommerce\\Tests\\Unit\\ApiEducationTest::testUtf8BodyByteBoundary",
+      "MaloyVCommerce\\Tests\\Unit\\ApiEducationTest::testRateLimitResponseContract"
+    ],
+    "limit": "Byte and depth contract and retry metadata; no stress traffic or production capacity claim."
   },
   {
     "id": "A05",
@@ -189,7 +212,13 @@
     "kind": "Workflow",
     "path": "/management.html",
     "task": "Review the customer, seller and administrator workspaces using distinct operator-approved synthetic accounts and normal sign-in.",
-    "expected": "The API and management interfaces distinguish roles and permissions."
+    "expected": "The API and management interfaces distinguish roles and permissions.",
+    "fixture": "Separate ordinary synthetic customer, seller and operator-approved administrator roles.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\CheckoutTest::testPrivateDocumentsAndPaidInvoiceOverHttp",
+      "MaloyVCommerce\\Tests\\Integration\\IdentityHttpTest::testRealHttpIdentityWorkflow"
+    ],
+    "limit": "Selected customer-to-function permission denials; not a complete role/permission matrix."
   },
   {
     "id": "A06",
@@ -198,7 +227,13 @@
     "kind": "Workflow",
     "path": "/checkout.html",
     "task": "Complete one ordinary synthetic order and review its state and order history. Compare recorded reservation and settlement behavior.",
-    "expected": "Order states and settlement are bounded; no abuse automation or real transactions."
+    "expected": "Order states and settlement are bounded; no abuse automation or real transactions.",
+    "fixture": "One ordinary synthetic order, inventory reservation and local test settlement.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\CheckoutTest::testOrderSnapshotPaymentIdempotencyAndOwnership",
+      "MaloyVCommerce\\Tests\\Integration\\CheckoutTest::testConcurrentSettlementIsIdempotent"
+    ],
+    "limit": "Selected transactional consistency, not abuse automation or production fraud prevention."
   },
   {
     "id": "A07",
@@ -207,7 +242,13 @@
     "kind": "Review",
     "path": "/documents.html",
     "task": "Review optional renderer architecture in the installation and document guides; generate your own local test invoice through the normal document workflow.",
-    "expected": "The renderer uses a designated private service boundary with no public port; arbitrary destinations are not supported."
+    "expected": "The renderer uses a designated private service boundary with no public port; arbitrary destinations are not supported.",
+    "fixture": "Optional isolated local renderer and an owned paid synthetic order.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\CheckoutTest::testPaidOrderThroughActualIsolatedWorkerFixture",
+      "MaloyVCommerce\\Tests\\Unit\\WebSecurityControlsTest::testDeploymentConfigurationGuardrails"
+    ],
+    "limit": "Fixed renderer boundary and configuration; no arbitrary URL feature, independent host/IPv6 review remains."
   },
   {
     "id": "A08",
@@ -216,7 +257,13 @@
     "kind": "Live check",
     "path": "/verification.html",
     "task": "Run the local API metadata and cache policy checks and review loopback configuration.",
-    "expected": "Expected version and no-store policy; full deployment review remains separate."
+    "expected": "Expected version and no-store policy; full deployment review remains separate.",
+    "fixture": "Fresh loopback deployment and a fixed synthetic metadata response.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Unit\\ApiEducationTest::testMetadataResponseContract",
+      "MaloyVCommerce\\Tests\\Unit\\WebSecurityControlsTest::testDeploymentConfigurationGuardrails"
+    ],
+    "limit": "Selected API response and local deployment defaults; production configuration review remains."
   },
   {
     "id": "A09",
@@ -225,7 +272,13 @@
     "kind": "Review",
     "path": "/api/v1/meta",
     "task": "View the API metadata and compare the documented version with the checked-in API inventory and OpenAPI contract.",
-    "expected": "Versioned inventory is documented; external deployment inventory is outside scope."
+    "expected": "Versioned inventory is documented; external deployment inventory is outside scope.",
+    "fixture": "Checked-in OpenAPI, REST route registry and inventory.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Unit\\ApiContractTest::testSpecificationMatchesActualRouteRegistry",
+      "MaloyVCommerce\\Tests\\Unit\\ApiContractTest::testVersionedInventoryAndPropertyPolicy"
+    ],
+    "limit": "Commerce REST v1 inventory only; deployed host and separate OIDC inventory review remain."
   },
   {
     "id": "A10",
@@ -234,7 +287,12 @@
     "kind": "Review",
     "path": "/documents.html",
     "task": "Review the designated document renderer's contract, authentication requirements and bounded output in the repository documentation.",
-    "expected": "The integration is limited to a documented local service; dependency review is separate."
+    "expected": "The integration is limited to a documented local service; dependency review is separate.",
+    "fixture": "Owned paid synthetic order and the existing authenticated local document worker.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\CheckoutTest::testPaidOrderThroughActualIsolatedWorkerFixture"
+    ],
+    "limit": "Selected renderer identity and PDF response contract, not comprehensive upstream dependency assurance."
   },
   {
     "id": "F01",

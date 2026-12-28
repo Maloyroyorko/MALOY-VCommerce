@@ -15,12 +15,12 @@ test('review progress rejects malformed and unknown values',()=>{
  assert.deepEqual(read('{"id":"W01"}'),[]);
  assert.deepEqual(read('["W01","W01",null,"F05","unknown"]'),['W01','F05']);
 });
-test('all Web cards disclose fixture, evidence references and coverage limits',()=>{
- for(const t of topics.filter(t=>t.group==='Web')){
+test('all Web and API cards disclose fixture, evidence references and coverage limits',()=>{
+ for(const t of topics.filter(t=>t.group==='Web'||t.group==='API')){
   assert.ok(t.fixture&&t.limit);
   assert.ok(Array.isArray(t.evidence)&&t.evidence.length);
   assert.equal(new Set(t.evidence).size,t.evidence.length);
-  for(const ref of t.evidence)assert.match(ref,/^MaloyVCommerce\\Tests\\(?:Unit|Integration)\\[A-Za-z]+Test::test[A-Za-z]+$/);
+  for(const ref of t.evidence)assert.match(ref,/^MaloyVCommerce\\Tests\\(?:Unit|Integration)\\[A-Za-z]+Test::test[A-Za-z0-9]+$/);
  }
- assert.ok(topics.filter(t=>t.group!=='Web').every(t=>!t.evidence));
+ assert.ok(topics.filter(t=>t.group==='Focus').every(t=>!t.evidence));
 });

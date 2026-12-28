@@ -15,7 +15,7 @@
    const card=node('article','','objective');card.dataset.topic=t.id;
    const detail=node('div'),heading=node('h3',t.id+' · '+t.title),kind=node('p',t.kind,'section-kicker');
    detail.append(heading,kind,node('p',t.task),node('p','Expected observation: '+t.expected));
-   if(t.group==='Web'){
+   if(t.group==='Web'||t.group==='API'){
     const evidence=node('details'),summary=node('summary','Fixture, regression evidence and limits');
     const list=node('ul');
     for(const ref of t.evidence){list.append(node('li',ref.split('\\').pop()));}

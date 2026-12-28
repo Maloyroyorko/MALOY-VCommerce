@@ -40,6 +40,10 @@ Open `http://127.0.0.1:8080/curriculum.html` on the running local application. R
 
 Select Web and expand each card's evidence panel. See the [Web exercise guide](WEB-SECURITY-EXERCISES.md) for fixtures, named regression tests and limitations. CI validates actual JUnit results for all ten mapped categories; the UI does not run those integration tests or report their pass status.
 
+## API exercise evidence
+
+Select API and expand each card's evidence panel. See the [API exercise guide](API-SECURITY-EXERCISES.md) for ten local fixtures, named regression references and coverage limits. CI checks current JUnit results; the curriculum UI does not execute integration tests or show live pass status for them.
+
 ## Evidence and outstanding coverage
 
 See the [Web coverage matrix](M10-OWASP-COVERAGE.md), [API coverage matrix](M11-API-SECURITY-COVERAGE.md), [OpenAPI specification](openapi.json), and [GitHub Actions](https://github.com/Maloyroyorko/MALOY-VCommerce/actions). The matrices identify tested controls and remaining gaps. Review-only activities are not runtime tests. The browser tests verify navigation, filter behavior, persistence and reset of the new curriculum page, not completion of every learner workflow. No security certification or full exploit coverage is claimed.
