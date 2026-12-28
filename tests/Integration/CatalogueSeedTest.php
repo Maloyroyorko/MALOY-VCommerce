@@ -22,7 +22,8 @@ final class CatalogueSeedTest extends TestCase
         if((int)$exists>0)self::markTestSkipped('Existing taxonomy will not be modified.');
         try{
             for($i=0;$i<2;$i++){
-                $proc=proc_open([PHP_BINARY,BASE_PATH.'/bin/seed-catalogue.php'],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,BASE_PATH);
+                $env=array_replace(getenv(),['APP_URL'=>'http://127.0.0.1:8080']);
+                $proc=proc_open([PHP_BINARY,BASE_PATH.'/bin/seed-catalogue.php'],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,BASE_PATH,$env);
                 self::assertIsResource($proc);fclose($pipes[0]);$out=stream_get_contents($pipes[1]);$err=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);
                 self::assertSame(0,proc_close($proc),$out.$err);
             }
