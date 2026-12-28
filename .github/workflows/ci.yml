@@ -84,7 +84,10 @@ jobs:
           DB_USERNAME: maloy
           DB_PASSWORD: test-password
           DB_INTEGRATION_TESTS: "1"
-        run: vendor/bin/phpunit
+        run: vendor/bin/phpunit --log-junit "$RUNNER_TEMP/web-education-junit.xml"
+      - name: Verify ten Web curriculum regression references
+        run: |
+          node -e 'console.log(JSON.stringify(require("./public/assets/js/curriculum-data.js").topics))' | python3 tests/fixtures/check-web-evidence.py "$RUNNER_TEMP/web-education-junit.xml"
       - name: Build and verify release candidate archive
         run: |
           bash -n install.sh

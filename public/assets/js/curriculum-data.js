@@ -8,7 +8,12 @@
     "kind": "Workflow",
     "path": "/account.html",
     "task": "Use two separately registered synthetic accounts. Review which records each account sees in its own account centre; sign out before changing accounts.",
-    "expected": "Each account displays its own records; role grants remain local-operator controlled."
+    "expected": "Each account displays its own records; role grants remain local-operator controlled.",
+    "fixture": "Two separate disposable customer accounts and one synthetic order.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\CheckoutTest::testOrderSnapshotPaymentIdempotencyAndOwnership"
+    ],
+    "limit": "Selected order ownership; not a complete role/route review."
   },
   {
     "id": "W02",
@@ -17,7 +22,13 @@
     "kind": "Live check",
     "path": "/verification.html",
     "task": "Run the live header and readiness checks in the verification workspace; review Docker publishing configuration in the installation guide.",
-    "expected": "Only the documented loopback ingress is published; expected HTTP headers are present."
+    "expected": "Only the documented loopback ingress is published; expected HTTP headers are present.",
+    "fixture": "Fresh local Compose instance with default configuration.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Unit\\WebSecurityControlsTest::testDeploymentConfigurationGuardrails",
+      "MaloyVCommerce\\Tests\\Unit\\WebSecurityControlsTest::testBrowserHeaderDefaultsAndRoutePolicies"
+    ],
+    "limit": "Configuration and header evidence; independent host and TLS review remains."
   },
   {
     "id": "W03",
@@ -26,7 +37,12 @@
     "kind": "Review",
     "path": "/lab.html",
     "task": "Review the repository Composer manifest, Dockerfiles and CI dependency installation steps. Note which dependencies or images have not been pinned by digest.",
-    "expected": "A dependency inventory and documented provenance gaps; no claim of complete supply-chain assurance."
+    "expected": "A dependency inventory and documented provenance gaps; no claim of complete supply-chain assurance.",
+    "fixture": "Repository Composer manifest; no external target.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Unit\\WebEducationTest::testDependencyManifestPolicy"
+    ],
+    "limit": "Manifest policy only; dependency lock, image provenance and advisory review remain."
   },
   {
     "id": "W04",
@@ -35,7 +51,13 @@
     "kind": "Workflow",
     "path": "/oidc-callback.html",
     "task": "Enable the optional local identity demo using the walkthrough. Review signature verification status and the consent result using your synthetic account.",
-    "expected": "The demo verifies the signed identity token and claims; independent cryptographic review remains outside this exercise."
+    "expected": "The demo verifies the signed identity token and claims; independent cryptographic review remains outside this exercise.",
+    "fixture": "Verified disposable account and local identity demo (optional).",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\IdentityHttpTest::testRealHttpIdentityWorkflow",
+      "MaloyVCommerce\\Tests\\Integration\\OidcHttpTest::testRealLocalProvider"
+    ],
+    "limit": "Password and session digest storage; no independent cryptographic or TLS review."
   },
   {
     "id": "W05",
@@ -44,7 +66,13 @@
     "kind": "Workflow",
     "path": "/catalogue.html",
     "task": "Search the catalogue using ordinary product names, punctuation and Unicode text. Review normal results and how text is displayed.",
-    "expected": "Search input remains data; ordinary text renders as text. This is not comprehensive injection testing."
+    "expected": "Search input remains data; ordinary text renders as text. This is not comprehensive injection testing.",
+    "fixture": "Synthetic names: O’Connor & Sons, বাংলা Studio, Café Notebook.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Unit\\WebEducationTest::testOrdinaryUnicodeTextRoundTrips",
+      "MaloyVCommerce\\Tests\\Integration\\IdentityHttpTest::testRealHttpIdentityWorkflow"
+    ],
+    "limit": "Ordinary JSON text round-trip and existing persistent profile check; not exhaustive injection coverage."
   },
   {
     "id": "W06",
@@ -53,7 +81,12 @@
     "kind": "Workflow",
     "path": "/checkout.html",
     "task": "Place a synthetic order after saving an address. Compare the recorded order total and reservation status with the shopping workflow.",
-    "expected": "Totals and order state are controlled by the server; no real payments."
+    "expected": "Totals and order state are controlled by the server; no real payments.",
+    "fixture": "One ordinary synthetic cart and checkout.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\CheckoutTest::testOrderSnapshotPaymentIdempotencyAndOwnership"
+    ],
+    "limit": "Selected order totals and reservations; threat modeling remains."
   },
   {
     "id": "W07",
@@ -62,7 +95,12 @@
     "kind": "Workflow",
     "path": "/account.html",
     "task": "Register and verify your own disposable account, sign in, change its password and sign in again.",
-    "expected": "Verification is required; password change revokes previous sessions."
+    "expected": "Verification is required; password change revokes previous sessions.",
+    "fixture": "One disposable account with email verification and password rotation.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\IdentityHttpTest::testRealHttpIdentityWorkflow"
+    ],
+    "limit": "Verified session lifecycle; independent authentication review remains."
   },
   {
     "id": "W08",
@@ -71,7 +109,13 @@
     "kind": "Workflow",
     "path": "/documents.html",
     "task": "Generate an invoice for your own paid local test order and compare the order amount with the document.",
-    "expected": "The generated invoice reflects the recorded paid order; build provenance remains a separate review."
+    "expected": "The generated invoice reflects the recorded paid order; build provenance remains a separate review.",
+    "fixture": "One synthetic order and matching local test payment.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Integration\\CheckoutTest::testOrderSnapshotPaymentIdempotencyAndOwnership",
+      "MaloyVCommerce\\Tests\\Integration\\CheckoutTest::testPrivateDocumentsAndPaidInvoiceOverHttp"
+    ],
+    "limit": "Persisted order snapshot and idempotent payment; signed build provenance remains."
   },
   {
     "id": "W09",
@@ -80,7 +124,13 @@
     "kind": "Workflow",
     "path": "/account.html",
     "task": "Review your account's recent activity after a normal sign-in and logout. Record event types, not identifiers or secrets.",
-    "expected": "Account activity is recorded. Central alerting and retention require separate operational review."
+    "expected": "Account activity is recorded. Central alerting and retention require separate operational review.",
+    "fixture": "Two ordinary in-process audit messages with synthetic request identifiers.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Unit\\WebEducationTest::testLogCorrelationAndSecretRedaction",
+      "MaloyVCommerce\\Tests\\Unit\\WebSecurityControlsTest::testStructuredLoggingRedactsNestedCredentialsAndBoundsFields"
+    ],
+    "limit": "Structured logging and correlation; centralized alerting and retention not demonstrated."
   },
   {
     "id": "W10",
@@ -89,7 +139,12 @@
     "kind": "Live check",
     "path": "/verification.html",
     "task": "Review the application's readiness and authentication-boundary observations when the local services are available.",
-    "expected": "Expected status and generic authentication error are returned; comprehensive fault testing is outside this exercise."
+    "expected": "Expected status and generic authentication error are returned; comprehensive fault testing is outside this exercise.",
+    "fixture": "Fixed in-process failure response and local readiness observations.",
+    "evidence": [
+      "MaloyVCommerce\\Tests\\Unit\\WebEducationTest::testGenericServiceFailureContract"
+    ],
+    "limit": "Generic 503 response; not comprehensive resilience or fault testing."
   },
   {
     "id": "A01",

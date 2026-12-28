@@ -42,7 +42,7 @@ From the training dashboard open **Live verification exercises** and run the six
 
 ## Web and API curriculum
 
-Open **OWASP curriculum** from the training dashboard. The 25 topic cards map ten Web categories, ten API categories and five focused topics to real workflows, live observations or documentation review. See [SECURITY-CURRICULUM.md](SECURITY-CURRICULUM.md). Completion is self-reported and separate from the dashboard checklist.
+Open **OWASP curriculum** from the training dashboard. The 25 topic cards map ten Web categories, ten API categories and five focused topics to real workflows, live observations or documentation review. See [SECURITY-CURRICULUM.md](SECURITY-CURRICULUM.md). Completion is self-reported and separate from the dashboard checklist. The [Web exercise guide](WEB-SECURITY-EXERCISES.md) provides ten fixture-specific activities and CI evidence references.
 
 ## Progress and reset
 

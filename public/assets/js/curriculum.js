@@ -15,6 +15,13 @@
    const card=node('article','','objective');card.dataset.topic=t.id;
    const detail=node('div'),heading=node('h3',t.id+' · '+t.title),kind=node('p',t.kind,'section-kicker');
    detail.append(heading,kind,node('p',t.task),node('p','Expected observation: '+t.expected));
+   if(t.group==='Web'){
+    const evidence=node('details'),summary=node('summary','Fixture, regression evidence and limits');
+    const list=node('ul');
+    for(const ref of t.evidence){list.append(node('li',ref.split('\\').pop()));}
+    evidence.append(summary,node('p','Fixture: '+t.fixture),node('p','Regression references (see repository CI; not a live test result):'),list,node('p','Coverage limit: '+t.limit));
+    detail.append(evidence);
+   }
    const link=node('a','Open application module →');link.href=t.path;detail.append(link);
    const label=node('label'),input=node('input');input.type='checkbox';input.checked=done.includes(t.id);input.setAttribute('aria-label','Reviewed '+t.id);label.append(input,document.createTextNode(' Reviewed'));
    card.classList.toggle('completed',input.checked);

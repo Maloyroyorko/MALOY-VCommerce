@@ -51,6 +51,17 @@ async function main(){
   await page.getByRole('link',{name:'OWASP curriculum',exact:true}).click();
   await page.waitForURL(origin+'/curriculum.html');
   assert.equal(await page.locator('[data-topic]').count(),25);
+  await page.locator('#curriculum-filter').selectOption('Web');
+  assert.equal(await page.locator('[data-topic] details').count(),10);
+  for(const card of await page.locator('[data-topic]').all()){
+   await card.locator('summary').click();
+   assert.match(await card.locator('details').innerText(),/Fixture:/);
+   assert.match(await card.locator('details').innerText(),/Coverage limit:/);
+   assert.ok(await card.locator('details li').count());
+   await card.locator('summary').click();
+  }
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log('Web curriculum acceptance: ten fixture and regression evidence panels.');
   await page.locator('#curriculum-filter').selectOption('API');
   assert.equal(await page.locator('[data-topic]').count(),10);
   await page.locator('[data-topic="A01"] input').check();
