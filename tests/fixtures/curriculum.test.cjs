@@ -24,3 +24,17 @@ test('all Web and API cards disclose fixture, evidence references and coverage l
  }
  assert.ok(topics.filter(t=>t.group==='Focus').every(t=>!t.evidence));
 });
+
+test('OIDC exercises preserve focus topic IDs and include six bounded evidence groups',()=>{
+ const focus=topics.find(t=>t.id==='F01');
+ assert.ok(focus&&Array.isArray(focus.exercises));
+ assert.deepEqual(focus.exercises.map(e=>e.id),Array.from({length:6},(_,i)=>'O'+String(i+1).padStart(2,'0')));
+ for(const exercise of focus.exercises){
+  assert.ok(exercise.title&&exercise.fixture&&exercise.task&&exercise.expected&&exercise.limit);
+  assert.ok(Array.isArray(exercise.evidence)&&exercise.evidence.length);
+  assert.equal(new Set(exercise.evidence).size,exercise.evidence.length);
+  for(const ref of exercise.evidence)assert.match(ref,/^MaloyVCommerce\\Tests\\(?:Unit|Integration)\\[A-Za-z]+Test::test[A-Za-z0-9]+$/);
+ }
+ assert.ok(topics.filter(t=>t.id!=='F01').every(t=>!t.exercises));
+ assert.deepEqual(read('["O01","F01"]'),['F01']);
+});

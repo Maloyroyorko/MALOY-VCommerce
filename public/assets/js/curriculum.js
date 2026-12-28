@@ -22,6 +22,15 @@
     evidence.append(summary,node('p','Fixture: '+t.fixture),node('p','Regression references (see repository CI; not a live test result):'),list,node('p','Coverage limit: '+t.limit));
     detail.append(evidence);
    }
+   if(Array.isArray(t.exercises)){
+    for(const exercise of t.exercises){
+     const panel=node('details'),summary=node('summary',exercise.id+' · '+exercise.title),list=node('ul');
+     panel.dataset.exercise=exercise.id;
+     for(const ref of exercise.evidence)list.append(node('li',ref.split('\\').pop()));
+     panel.append(summary,node('p','Fixture: '+exercise.fixture),node('p',exercise.task),node('p','Expected observation: '+exercise.expected),node('p','Regression references (see repository CI; not a live test result):'),list,node('p','Coverage limit: '+exercise.limit));
+     detail.append(panel);
+    }
+   }
    const link=node('a','Open application module →');link.href=t.path;detail.append(link);
    const label=node('label'),input=node('input');input.type='checkbox';input.checked=done.includes(t.id);input.setAttribute('aria-label','Reviewed '+t.id);label.append(input,document.createTextNode(' Reviewed'));
    card.classList.toggle('completed',input.checked);

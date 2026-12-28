@@ -128,6 +128,7 @@ The automated checks cover PHP/MySQL integration, an actual Docker deployment, l
 | [OWASP curriculum](docs/SECURITY-CURRICULUM.md) | 25 guided Web/API and focused security topics (workflow, verification or review) |
 | [Web security exercises](docs/WEB-SECURITY-EXERCISES.md) | Ten Web-category exercises, synthetic fixtures, regression evidence and coverage limits |
 | [API security exercises](docs/API-SECURITY-EXERCISES.md) | Ten API-category exercises, local synthetic fixtures, regression references and coverage limits |
+| [OAuth and OIDC exercises](docs/OIDC-SECURITY-EXERCISES.md) | Six local identity activities, synthetic fixtures, regression references and coverage limits |
 | [Windows acceptance](docs/WINDOWS-ACCEPTANCE.md) | Native Docker Desktop validation checklist |
 | [Release notes](docs/RELEASE-NOTES.md) | Version features and acceptance limitations |
 

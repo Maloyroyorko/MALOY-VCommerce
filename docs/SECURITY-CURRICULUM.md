@@ -44,6 +44,10 @@ Select Web and expand each card's evidence panel. See the [Web exercise guide](W
 
 Select API and expand each card's evidence panel. See the [API exercise guide](API-SECURITY-EXERCISES.md) for ten local fixtures, named regression references and coverage limits. CI checks current JUnit results; the curriculum UI does not execute integration tests or show live pass status for them.
 
+## OAuth and OIDC focus exercises
+
+Select Focus and expand F01's six exercise panels. The [identity education guide](OIDC-SECURITY-EXERCISES.md) documents local discovery, authorization, consent, scoped claims, session lifecycle and public-key publication with named regression evidence. The existing 25-topic progress model remains unchanged; the six panels are activities within F01.
+
 ## Evidence and outstanding coverage
 
 See the [Web coverage matrix](M10-OWASP-COVERAGE.md), [API coverage matrix](M11-API-SECURITY-COVERAGE.md), [OpenAPI specification](openapi.json), and [GitHub Actions](https://github.com/Maloyroyorko/MALOY-VCommerce/actions). The matrices identify tested controls and remaining gaps. Review-only activities are not runtime tests. The browser tests verify navigation, filter behavior, persistence and reset of the new curriculum page, not completion of every learner workflow. No security certification or full exploit coverage is claimed.

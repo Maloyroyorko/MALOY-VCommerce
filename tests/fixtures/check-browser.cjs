@@ -81,6 +81,18 @@ async function main(){
   assert.equal(await page.locator('[data-topic="A01"] input').isChecked(),true);
   await page.locator('#curriculum-filter').selectOption('Focus');
   assert.equal(await page.locator('[data-topic]').count(),5);
+  const exercises=page.locator('[data-topic="F01"] [data-exercise]');
+  assert.equal(await exercises.count(),6);
+  for(const panel of await exercises.all()){
+   await panel.locator('summary').click();
+   assert.match(await panel.innerText(),/Fixture:/);
+   assert.match(await panel.innerText(),/Expected observation:/);
+   assert.match(await panel.innerText(),/Coverage limit:/);
+   assert.ok(await panel.locator('li').count());
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await panel.locator('summary').click();
+  }
+  console.log('OIDC curriculum acceptance: six identity fixture and regression evidence panels.');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   page.once('dialog',dialog=>dialog.accept());await page.locator('#curriculum-reset').click();
   assert.equal(await page.locator('#curriculum-count').textContent(),'0 / 25');

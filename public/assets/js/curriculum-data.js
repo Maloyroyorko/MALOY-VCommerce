@@ -301,7 +301,81 @@
     "kind": "Workflow",
     "path": "/oidc-callback.html",
     "task": "Follow the optional local identity setup and complete a consent decision with your own verified account.",
-    "expected": "Scope selection and explicit consent are reflected in the local identity demo."
+    "expected": "Scope selection and explicit consent are reflected in the local identity demo.",
+    "exercises": [
+      {
+        "id": "O01",
+        "title": "Local provider discovery",
+        "fixture": "Optional provider enabled in disposable loopback installation.",
+        "task": "Review the fixed discovery document and public provider settings; confirm local origin and supported flow.",
+        "expected": "Discovery advertises the local issuer, authorization-code flow and S256; no external identity service.",
+        "evidence": [
+          "MaloyVCommerce\\Tests\\Unit\\OidcEducationTest::testLocalDiscoveryContract",
+          "MaloyVCommerce\\Tests\\Unit\\OidcEducationTest::testUnrelatedIssuerConfigurationIsRejected",
+          "MaloyVCommerce\\Tests\\Integration\\OidcHttpTest::testRealLocalProvider"
+        ],
+        "limit": "Selected local metadata and issuer restriction; not independent standards certification."
+      },
+      {
+        "id": "O02",
+        "title": "Authorization code and PKCE",
+        "fixture": "One verified synthetic customer and the registered local demo client.",
+        "task": "Start the normal authorization flow from the identity demo and complete the requested transaction.",
+        "expected": "The registered callback and required transaction fields are validated; the normal flow returns a single-use code.",
+        "evidence": [
+          "MaloyVCommerce\\Tests\\Unit\\OidcEducationTest::testAuthorizationRequestContract",
+          "MaloyVCommerce\\Tests\\Unit\\OidcEducationTest::testRequiredTransactionFields",
+          "MaloyVCommerce\\Tests\\Integration\\OidcHttpTest::testRealLocalProvider"
+        ],
+        "limit": "Selected request validation and existing code-exchange regression; no bypass exercise or external client testing."
+      },
+      {
+        "id": "O03",
+        "title": "Explicit consent",
+        "fixture": "One verified synthetic customer, two ordinary consent decisions.",
+        "task": "Run the local demo once with Deny and once with Allow. Review the resulting status messages.",
+        "expected": "Deny returns a consent-denied outcome; Allow completes the normal identity flow.",
+        "evidence": [
+          "MaloyVCommerce\\Tests\\Integration\\OidcHttpTest::testRealLocalProvider"
+        ],
+        "limit": "Selected consent workflow; no user deception or cross-client testing."
+      },
+      {
+        "id": "O04",
+        "title": "Scope and claim minimization",
+        "fixture": "One verified synthetic customer with optional synthetic display name and email.",
+        "task": "Compare the ordinary account-identifier-only flow with a flow requesting profile and email.",
+        "expected": "UserInfo returns the identifier and only the optional claims selected and granted.",
+        "evidence": [
+          "MaloyVCommerce\\Tests\\Integration\\OidcHttpTest::testRealLocalProvider"
+        ],
+        "limit": "Selected local scopes; independent privacy and claim-policy review remains."
+      },
+      {
+        "id": "O05",
+        "title": "Session separation and revocation",
+        "fixture": "One verified synthetic customer and locally granted consent.",
+        "task": "Review your own grants in the account centre, revoke consent, then sign out using the ordinary controls.",
+        "expected": "Consent revocation and session termination restrict subsequent provider operations; commerce and identity tokens are separate.",
+        "evidence": [
+          "MaloyVCommerce\\Tests\\Integration\\OidcHttpTest::testRealLocalProvider",
+          "MaloyVCommerce\\Tests\\Integration\\IdentityHttpTest::testRealHttpIdentityWorkflow"
+        ],
+        "limit": "Selected online lifecycle; offline signed ID tokens remain verifiable until expiry."
+      },
+      {
+        "id": "O06",
+        "title": "Public signing-key publication",
+        "fixture": "One temporary generated RSA key in the in-process test; optional local provider for review.",
+        "task": "Review the documented public-key response, without copying keys or tokens to external services.",
+        "expected": "JWKS publishes only the public RSA fields for the configured local signing key.",
+        "evidence": [
+          "MaloyVCommerce\\Tests\\Unit\\OidcEducationTest::testPublicKeyPublication",
+          "MaloyVCommerce\\Tests\\Integration\\OidcHttpTest::testRealLocalProvider"
+        ],
+        "limit": "Public-key publication only; comprehensive JWT claim validation is a separate milestone, rotation and independent review remain."
+      }
+    ]
   },
   {
     "id": "F02",

@@ -9,7 +9,7 @@ This phase concerns bounded local defensive education, not unrestricted exploita
 | M19 | Training architecture and isolation | Development acceptance passed |
 | M20 | OWASP Web Top 10 education | Development acceptance passed |
 | M21 | OWASP API Top 10 education | Development acceptance passed |
-| M22 | OAuth/OIDC security | Planned |
+| M22 | OAuth/OIDC security | Implemented; CI acceptance pending |
 | M23 | JWT validation | Planned |
 | M24 | Internal service trust boundaries | Planned |
 | M25 | Commerce and price integrity | Planned |
@@ -21,4 +21,4 @@ This phase concerns bounded local defensive education, not unrestricted exploita
 | M31 | Documentation and packaging | Planned |
 | M32 | Release acceptance | Planned |
 
-See [M21 acceptance evidence](M21-IMPLEMENTATION-STATUS.md), [API exercises](API-SECURITY-EXERCISES.md), [M20 acceptance evidence](M20-IMPLEMENTATION-STATUS.md), [Web exercises](WEB-SECURITY-EXERCISES.md), [training architecture](TRAINING-ARCHITECTURE.md) and [M19 acceptance evidence](M19-IMPLEMENTATION-STATUS.md).
+See [OAuth/OIDC exercises](OIDC-SECURITY-EXERCISES.md), [M21 acceptance evidence](M21-IMPLEMENTATION-STATUS.md), [API exercises](API-SECURITY-EXERCISES.md), [M20 acceptance evidence](M20-IMPLEMENTATION-STATUS.md), [Web exercises](WEB-SECURITY-EXERCISES.md), [training architecture](TRAINING-ARCHITECTURE.md) and [M19 acceptance evidence](M19-IMPLEMENTATION-STATUS.md).

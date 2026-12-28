@@ -91,6 +91,9 @@ jobs:
       - name: Verify ten API curriculum regression references
         run: |
           node -e 'console.log(JSON.stringify(require("./public/assets/js/curriculum-data.js").topics))' | python3 tests/fixtures/check-web-evidence.py "$RUNNER_TEMP/web-education-junit.xml" API
+      - name: Verify six OIDC curriculum regression references
+        run: |
+          node -e 'console.log(JSON.stringify(require("./public/assets/js/curriculum-data.js").topics))' | python3 tests/fixtures/check-web-evidence.py "$RUNNER_TEMP/web-education-junit.xml" OIDC
       - name: Build and verify release candidate archive
         run: |
           bash -n install.sh
